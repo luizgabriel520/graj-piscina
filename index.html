@@ -79,6 +79,7 @@ canvas{width:100%;height:180px;display:block}
 .tab{border:1px solid var(--line);background:var(--panel);color:var(--txt);border-radius:20px;padding:7px 14px;font-size:14px}
 .tab.active{background:var(--green);color:#04140a;font-weight:700;border-color:var(--green)}
 .section{display:none}.section.active{display:block}
+.tablewrap{overflow-x:auto}.tablewrap table{min-width:760px}
 .checkitem{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #182420}
 .checkitem input{width:20px;height:20px;flex-shrink:0;margin-top:2px;accent-color:var(--green)}
 .checkitem.done span{color:var(--mut);text-decoration:line-through}
@@ -148,6 +149,7 @@ canvas{width:100%;height:180px;display:block}
           <div id="dashCalcResult" style="margin-top:12px"></div>
         </div>
       </div>
+      <div class="card" style="margin-top:16px"><h2>📅 Plano Semanal — esta semana</h2><div id="dashPlan"></div><button class="btn g block" style="margin-top:12px" onclick="go('plano')">Abrir Plano Semanal</button></div>
       <div class="grid g3" style="margin-top:16px">
         <div class="card"><h2>📈 Evolução da Água (Últimos 7 Dias)</h2><canvas id="chart7" width="600" height="180"></canvas><div id="chart7Msg" style="font-size:13px;color:var(--mut);margin-top:8px"></div></div>
         <div class="card"><h2>✅ Checklist do Dia</h2><div id="dashChecklist"></div><button class="btn g block" style="margin-top:12px" onclick="go('checklist')">Abrir Checklist</button></div>
@@ -208,6 +210,28 @@ canvas{width:100%;height:180px;display:block}
           <p style="font-size:14px;color:var(--mut);margin-top:8px">3. Sem a regra completa, o cálculo exato é bloqueado — nunca usamos dosagem genérica como recomendação oficial.</p>
           <p style="font-size:14px;color:var(--mut);margin-top:8px">4. Após aplicar, registre a aplicação em <b style="color:var(--txt)">Aplicações</b> e faça nova medição antes de liberar o banho.</p>
         </div>
+      </div>
+    </section>
+
+    <!-- PLANO SEMANAL -->
+    <section class="section" id="sec-plano">
+      <h1>📅 Plano Semanal</h1><p style="color:var(--mut);margin:6px 0 16px">O que jogar na piscina em cada dia, qual tratamento fazer, em que quantidade e por quê. Rotina sugerida — confirme sempre contra os rótulos dos produtos.</p>
+      <div class="alert y">⚠️ <b>Rotina sugerida, não é uma prescrição oficial fixa.</b> As quantidades nunca são fixas: elas só são calculadas com a regra de dosagem cadastrada a partir do rótulo em Configurações e com a última medição. Sem a regra do rótulo, o plano e a calculadora bloqueiam o cálculo — nunca usamos dosagem genérica como recomendação oficial.</div>
+      <div class="card"><h2>🧪 Para que serve cada produto</h2><div id="planPurposes"></div></div>
+      <div class="card" style="margin-top:16px"><h2>🗓️ Plano da semana — <span id="planWeek"></span></h2><p id="planProgress" style="color:var(--mut);font-size:14px;margin-bottom:12px"></p>
+        <div class="tablewrap"><table><thead><tr><th>Dia</th><th>Tratamento</th><th>Produto</th><th>Finalidade / Por quê</th><th>Quantidade</th><th>Status</th></tr></thead><tbody id="planTable"></tbody></table></div>
+      </div>
+      <div class="card" style="margin-top:16px"><h2>⚠️ Somente se necessário</h2><p style="color:var(--mut);font-size:14px;margin-bottom:12px">Estes tratamentos nunca entram como dose fixa semanal. Só entram quando a condição acontece — e a quantidade também só é calculada com a regra do rótulo e a última medição.</p>
+        <div class="tablewrap"><table><thead><tr><th>Tratamento</th><th>Quando</th><th>Produto</th><th>Finalidade / Por quê</th><th>Quantidade</th><th>Status</th></tr></thead><tbody id="condTable"></tbody></table></div>
+      </div>
+      <div class="card" style="margin-top:16px"><h2>✏️ Editar dia da semana</h2>
+        <div class="formgrid">
+          <div class="field"><label>Dia *</label><select id="planEditDay" onchange="fillPlanEdit()"><option value="0">Segunda-feira</option><option value="1">Terça-feira</option><option value="2">Quarta-feira</option><option value="3">Quinta-feira</option><option value="4">Sexta-feira</option><option value="5">Sábado</option><option value="6">Domingo</option></select></div>
+          <div class="field"><label>Produto do dia *</label><select id="planEditProd"></select></div>
+        </div>
+        <div class="field"><label>Tratamento *</label><textarea id="planEditTrat" rows="2"></textarea></div>
+        <div class="field"><label>Observações</label><input type="text" id="planEditNotas" placeholder="Ex.: Dia sugerido para a prevenção semanal"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn g" onclick="savePlanEdit()">Salvar Dia</button><button class="btn dark" onclick="resetPlan()">Restaurar plano padrão</button></div>
       </div>
     </section>
 
@@ -296,7 +320,7 @@ canvas{width:100%;height:180px;display:block}
           <div class="row"><span class="k">Aparência</span><span class="v">Cristalina, sem turbidez, sem algas, sem odor forte</span></div>
         </div>
         <div class="card"><h2>Sistema</h2>
-          <div class="row"><span class="k">Versão</span><span class="v">1.1 — estática (GitHub + Netlify)</span></div>
+          <div class="row"><span class="k">Versão</span><span class="v">1.2 — estática (GitHub + Netlify)</span></div>
           <div class="row"><span class="k">Armazenamento</span><span class="v">Local (localStorage, neste navegador)</span></div>
           <div class="row"><span class="k">Operador</span><span class="v">Único — sem login</span></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn dark" onclick="exportBackup()">Exportar Backup</button><button class="btn red" onclick="clearAll()">Apagar Todos os Dados</button></div>
@@ -306,7 +330,7 @@ canvas{width:100%;height:180px;display:block}
       <div class="card" style="margin-top:16px"><h2>Produtos — dados técnicos do rótulo</h2><p style="color:var(--mut);font-size:14px;margin-bottom:12px">Preencha a partir do rótulo ou da ficha técnica real de cada produto. A calculadora só calcula doses quando a regra de dosagem estiver completa.</p><div id="prodConfig"></div></div>
     </section>
 
-    <div class="footer">GRAJ • Controle de Tratamento da Piscina | Versão 1.1 · 430.000 litros<br>🛡️ Piscina sempre em condições ideais! &nbsp;•&nbsp; ✓ Dados salvos localmente</div>
+    <div class="footer">GRAJ • Controle de Tratamento da Piscina | Versão 1.2 · 430.000 litros<br>🛡️ Piscina sempre em condições ideais! &nbsp;•&nbsp; ✓ Dados salvos localmente</div>
   </main>
 </div>
 
@@ -332,9 +356,36 @@ const PROD_DEFS=[
 ];
 const DAILY_ITEMS=[["aparencia","Verificar aparência da água"],["algas","Verificar presença de algas"],["turbidez","Verificar turbidez"],["odor","Verificar odor"],["medicao","Realizar medições necessárias"],["filtro","Conferir funcionamento da circulação e filtração"],["obs","Registrar observações"]];
 const WEEKLY_ITEMS=[["estoque","Conferir estoque dos produtos"],["historico","Revisar histórico de medições"],["tendencias","Verificar tendências dos parâmetros"],["equip","Conferir equipamentos e condições operacionais"],["manut","Avaliar necessidade de manutenção"]];
-function blankState(){return{settings:{responsavel:"",manualBlock:false},products:PROD_DEFS.map(d=>({...d,fabricante:"",concentracao:"",estoque:null,estoqueMin:null,embalagem:"",infoTecnica:"",instrucoes:"",restricoes:"",esperaHoras:null,dose:{mode:"",param:"",amount:null,unit:"",volumeLiters:null,effect:null,source:""}})),measurements:[],applications:[],movements:[],events:[],checklist:{daily:{},weekly:{}}}}
+/* ============ PLANO SEMANAL — finalidades e rotina padrão ============ */
+const PROD_PURPOSES={
+ "cloro":"Desinfecção diária: elimina bactérias e microrganismos e mantém o cloro livre em 1,0–3,0 ppm.",
+ "alg-man":"Prevenção: impede o surgimento de algas e mantém a água cristalina entre tratamentos.",
+ "alg-choque":"Tratamento de choque: elimina algas já presentes / água verde — somente quando necessário.",
+ "elev-ph":"Corrige pH baixo, subindo o pH para 7,2–7,6.",
+ "elev-alc":"Corrige alcalinidade baixa (80–120 ppm) e estabiliza o pH.",
+ "ultra":"Deixa a água cristalina, aglomerando micropartículas para o filtro reter.",
+ "agua-turva":"Corretivo para água turva — somente quando a água perde a transparência."
+};
+const WEEK_DAYS=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
+function defaultWeeklyPlan(){const daily="Medir pH, cloro e alcalinidade; verificar aspecto da água; cloro de manutenção conforme a medição.";return{days:[
+ {day:"Seg",tratamento:daily,produto:"cloro",notas:""},
+ {day:"Ter",tratamento:daily,produto:"cloro",notas:""},
+ {day:"Qua",tratamento:daily+" Algicida Manutenção (prevenção, 1x na semana).",produto:"alg-man",notas:"Dia sugerido para a prevenção semanal — o dia pode ser mudado."},
+ {day:"Qui",tratamento:daily,produto:"cloro",notas:""},
+ {day:"Sex",tratamento:daily,produto:"cloro",notas:""},
+ {day:"Sáb",tratamento:daily+" Revisar estoque, histórico e checklist da semana.",produto:"cloro",notas:""},
+ {day:"Dom",tratamento:daily,produto:"cloro",notas:""}
+],done:{},condDone:{}}}
+const COND_ITEMS=[
+ {id:"cond-choque",produto:"alg-choque",tratamento:"Tratamento de choque",condicao:"Somente se houver algas ou água verde"},
+ {id:"cond-ph",produto:"elev-ph",tratamento:"Correção de pH",condicao:"Somente se pH < 7,2"},
+ {id:"cond-alc",produto:"elev-alc",tratamento:"Correção de alcalinidade",condicao:"Somente se alcalinidade < 80 ppm"},
+ {id:"cond-turva",produto:"agua-turva",tratamento:"Correção de água turva",condicao:"Somente se a água estiver turva / sem transparência"},
+ {id:"cond-ultra",produto:"ultra",tratamento:"Clarificação da água",condicao:"Somente se a água não estiver cristalina"}
+];
+function blankState(){return{settings:{responsavel:"",manualBlock:false},products:PROD_DEFS.map(d=>({...d,fabricante:"",concentracao:"",estoque:null,estoqueMin:null,embalagem:"",infoTecnica:"",instrucoes:"",restricoes:"",esperaHoras:null,dose:{mode:"",param:"",amount:null,unit:"",volumeLiters:null,effect:null,source:""}})),measurements:[],applications:[],movements:[],events:[],checklist:{daily:{},weekly:{}},weeklyPlan:defaultWeeklyPlan()}}
 let S=load();
-function load(){try{const r=localStorage.getItem(KEY);if(!r)return blankState();const p=JSON.parse(r);if(!p.products||!p.measurements)return blankState();return p}catch(e){return blankState()}}
+function load(){try{const r=localStorage.getItem(KEY);if(!r)return blankState();const p=JSON.parse(r);if(!p.products||!p.measurements)return blankState();if(!p.weeklyPlan)p.weeklyPlan=defaultWeeklyPlan();if(!p.weeklyPlan.done)p.weeklyPlan.done={};if(!p.weeklyPlan.condDone)p.weeklyPlan.condDone={};if(!p.checklist)p.checklist={daily:{},weekly:{}};if(!p.settings)p.settings={responsavel:"",manualBlock:false};return p}catch(e){return blankState()}}
 function save(){localStorage.setItem(KEY,JSON.stringify(S))}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -391,13 +442,13 @@ function alerts(){
  return out;
 }
 /* ============ NAVEGAÇÃO ============ */
-const NAV=[["dashboard","🏠","Dashboard"],["medicoes","📋","Medições"],["calculadora","🧮","Calculadora"],["aplicacoes","🧪","Aplicações"],["estoque","📦","Estoque"],["historico","📊","Histórico"],["checklist","✅","Checklist"],["relatorios","📋","Relatórios"],["configuracoes","⚙️","Configurações"]];
+const NAV=[["dashboard","🏠","Dashboard"],["medicoes","📋","Medições"],["calculadora","🧮","Calculadora"],["plano","📅","Plano Semanal"],["aplicacoes","🧪","Aplicações"],["estoque","📦","Estoque"],["historico","📊","Histórico"],["checklist","✅","Checklist"],["relatorios","📋","Relatórios"],["configuracoes","⚙️","Configurações"]];
 function buildNav(){
  document.getElementById("sideNav").innerHTML=NAV.map(n=>'<button class="navbtn" data-sec="'+n[0]+'" onclick="go(\''+n[0]+'\')"><span class="ic">'+n[1]+'</span>'+n[2]+'</button>').join("");
- document.getElementById("bottomNav").innerHTML=[["dashboard","🏠","Início"],["medicoes","💧","Medir"],["aplicacoes","🧪","Aplicar"],["estoque","📦","Estoque"],["menu","☰","Menu"]].map(n=>n[0]==="menu"?'<button onclick="openMenu()"><span class="ic">☰</span>Menu</button>':'<button data-sec="'+n[0]+'" onclick="go(\''+n[0]+'\')"><span class="ic">'+n[1]+'</span>'+n[2]+'</button>').join("");
+ document.getElementById("bottomNav").innerHTML=[["dashboard","🏠","Início"],["medicoes","💧","Medir"],["plano","📅","Plano"],["aplicacoes","🧪","Aplicar"],["menu","☰","Menu"]].map(n=>n[0]==="menu"?'<button onclick="openMenu()"><span class="ic">☰</span>Menu</button>':'<button data-sec="'+n[0]+'" onclick="go(\''+n[0]+'\')"><span class="ic">'+n[1]+'</span>'+n[2]+'</button>').join("");
 }
 function openMenu(){const names=NAV.map((n,i)=>(i+1)+". "+n[2]).join("\n");const c=prompt("Ir para a seção (digite o número):\n"+names);if(c){const n=NAV[Number(c)-1];if(n)go(n[0])}}
-function go(sec){document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));document.getElementById("sec-"+sec).classList.add("active");document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.sec===sec));document.querySelectorAll("#bottomNav button").forEach(b=>b.classList.toggle("active",b.dataset.sec===sec));window.scrollTo({top:0});if(sec==="dashboard")renderDashboard();if(sec==="historico")renderHistorico();if(sec==="estoque")renderStock();if(sec==="checklist")renderChecklist();if(sec==="configuracoes")renderProdConfig();}
+function go(sec){document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));document.getElementById("sec-"+sec).classList.add("active");document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.sec===sec));document.querySelectorAll("#bottomNav button").forEach(b=>b.classList.toggle("active",b.dataset.sec===sec));window.scrollTo({top:0});if(sec==="dashboard")renderDashboard();if(sec==="historico")renderHistorico();if(sec==="estoque")renderStock();if(sec==="checklist")renderChecklist();if(sec==="configuracoes")renderProdConfig();if(sec==="plano")renderPlano();}
 /* ============ RENDER: DASHBOARD ============ */
 function pillFor(v,range){if(v==null)return '<span class="pill n">—</span>';return (v>=range[0]&&v<=range[1])?'<span class="pill g">Dentro do ideal</span>':'<span class="pill r">Fora do ideal</span>'}
 function renderDashboard(){
@@ -414,6 +465,7 @@ function renderDashboard(){
  document.getElementById("dashAlerts").innerHTML=alerts().map(a=>'<div class="alert '+a.t+'"><b>'+esc(a.h)+'</b><br>'+esc(a.b)+'</div>').join("");
  document.getElementById("dashStock").innerHTML=S.products.map(p=>{const pct=(p.estoque!=null&&p.estoqueMin!=null&&p.estoqueMin>0)?Math.min(100,Math.round(p.estoque/p.estoqueMin*50)):50;const cls=p.estoque==null?"":(p.estoqueMin!=null&&p.estoque<=p.estoqueMin)?"y":"";return '<div class="row"><span class="k">'+esc(p.nome)+'</span><span class="v">'+fmtQty(p.estoque,p.unidade)+'</span></div>'}).join("");
  document.getElementById("manualBlockBtn").textContent=S.settings.manualBlock?"Remover bloqueio manual":"Bloquear piscina manualmente";
+ renderDashPlan();
  drawChart(document.getElementById("chart7"),lastDaysMeas(7),"chart7Msg");
  document.getElementById("topResp").textContent=S.settings.responsavel||"não configurado";
  document.getElementById("topDate").textContent=fmtFull(new Date());
@@ -441,6 +493,49 @@ function drawChart(cv,meas,msgId){
  const series=[["ph","#38bdf8",v=>v*18],["cloro","#22e06c",v=>v*25],["alc","#f5b301",v=>v]];
  series.forEach(s=>{ctx.strokeStyle=s[1];ctx.lineWidth=2;ctx.beginPath();pts.forEach((m,i)=>{const x=35+i*(W-45)/Math.max(1,pts.length-1);const y=H-25-(Math.min(150,s[2](m[s[0]]||0))/150)*(H-40);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.fillStyle=s[1];pts.forEach((m,i)=>{const x=35+i*(W-45)/Math.max(1,pts.length-1);const y=H-25-(Math.min(150,s[2](m[s[0]]||0))/150)*(H-40);ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill()})});
 }
+/* ============ PLANO SEMANAL — quantidade só da regra do rótulo + última medição ============ */
+function condTriggered(c,m){if(!m)return false;if(c.id==="cond-choque")return m.algas==="sim"||m.aparencia==="Verde"||m.aparencia==="Esverdeada";if(c.id==="cond-ph")return m.ph<7.2;if(c.id==="cond-alc")return m.alc<80;if(c.id==="cond-turva")return m.turbidez==="sim"||m.aparencia==="Turva"||m.aparencia==="Leitosa";if(c.id==="cond-ultra")return m.aparencia!=="Cristalina";return false}
+function computePlanQty(prodId){
+ const p=prodById(prodId);if(!p)return{kind:"none",text:"—",detail:""};
+ if(!doseComplete(p))return{kind:"blocked",text:"Cadastrar regra do rótulo",detail:BLOCK_MSG};
+ const m=lastMeas();if(!m)return{kind:"nomeas",text:"Medir antes de calcular",detail:"Registre uma medição em Medições antes de calcular a quantidade."};
+ const d=p.dose;const idealMap={ph:IDEAL.ph,cloro:IDEAL.cloro,alcalinidade:IDEAL.alc};
+ if(idealMap[d.param]){const cur=d.param==="ph"?m.ph:d.param==="cloro"?m.cloro:m.alc;if(cur>=idealMap[d.param][0]&&cur<=idealMap[d.param][1])return{kind:"ideal",text:"Não precisa aplicar",detail:"Parâmetro já dentro do ideal na última medição ("+fmtDate(m.data)+")."}}
+ if(prodId==="alg-choque"&&!(m.algas==="sim"||m.aparencia==="Verde"||m.aparencia==="Esverdeada"))return{kind:"ideal",text:"Não precisa aplicar",detail:"Sem algas e sem água verde na última medição."};
+ if(prodId==="agua-turva"&&m.turbidez!=="sim"&&m.aparencia!=="Turva"&&m.aparencia!=="Leitosa")return{kind:"ideal",text:"Não precisa aplicar",detail:"Água sem turbidez na última medição."};
+ if(prodId==="ultra"&&m.aparencia==="Cristalina")return{kind:"ideal",text:"Não precisa aplicar",detail:"Água já cristalina na última medição."};
+ let qty,formula;
+ if(d.mode==="delta"){if(!idealMap[d.param])return{kind:"blocked",text:"Cadastrar regra do rótulo",detail:"A regra por variação precisa de um parâmetro mensurável (pH, cloro ou alcalinidade). Complete o cadastro do produto."};const cur=d.param==="ph"?m.ph:d.param==="cloro"?m.cloro:m.alc;const alvo=d.param==="ph"?7.4:d.param==="cloro"?2.0:100;const delta=Math.abs(alvo-cur);if(delta===0)return{kind:"ideal",text:"Não precisa aplicar",detail:"Parâmetro já no valor desejado."};qty=Number(d.amount)*(delta/Number(d.effect))*(VOLUME/Number(d.volumeLiters));formula="Fórmula: "+fmtNum(d.amount)+" "+d.unit+" por "+Number(d.volumeLiters).toLocaleString("pt-BR")+" L para variar "+fmtNum(d.effect)+" — variação: "+fmtNum(delta)+" · volume: 430.000 L."}
+ else{qty=Number(d.amount)*(VOLUME/Number(d.volumeLiters));formula="Fórmula: dose fixa de "+fmtNum(d.amount)+" "+d.unit+" por "+Number(d.volumeLiters).toLocaleString("pt-BR")+" L · volume: 430.000 L."}
+ return{kind:"ok",qty,unit:d.unit,text:fmtNum(qty,2)+" "+d.unit,detail:formula+" Fonte: "+(d.source||"não informada")+"."};
+}
+function qtyCell(q){if(q.kind==="ok")return '<b>'+esc(q.text)+'</b><br><small>'+esc(q.detail)+'</small>';if(q.kind==="blocked")return '<span class="pill r">Cadastrar regra do rótulo</span><br><small>'+esc(q.detail)+'</small>';if(q.kind==="nomeas")return '<span class="pill y">Medir antes de calcular</span><br><small>'+esc(q.detail)+'</small>';return '<span class="pill g">'+esc(q.text)+'</span><br><small>'+esc(q.detail||"")+'</small>'}
+function todayIdx(){return (new Date().getDay()+6)%7}
+function planDoneKey(idx){return weekStart()+":"+idx}
+function renderPlano(){
+ if(!S.weeklyPlan)S.weeklyPlan=defaultWeeklyPlan();
+ if(!S.weeklyPlan.done)S.weeklyPlan.done={};if(!S.weeklyPlan.condDone)S.weeklyPlan.condDone={};
+ const wk=weekStart();
+ document.getElementById("planWeek").textContent="semana de "+fmtDate(wk);
+ document.getElementById("planPurposes").innerHTML=S.products.map(p=>'<div class="row"><span class="k"><b style="color:var(--txt)">'+esc(p.nome)+'</b><br><small>'+esc(p.categoria)+'</small></span><span class="v" style="text-align:left;font-weight:400;max-width:65%">'+esc(PROD_PURPOSES[p.id]||"")+'</span></div>').join("");
+ const m=lastMeas();
+ document.getElementById("planTable").innerHTML=S.weeklyPlan.days.map((d,idx)=>{const q=computePlanQty(d.produto);const done=!!S.weeklyPlan.done[planDoneKey(idx)];const p=prodById(d.produto);return '<tr><td><b>'+esc(d.day)+'</b>'+(idx===todayIdx()?' <span class="pill g">Hoje</span>':"")+'</td><td>'+esc(d.tratamento)+(d.notas?'<br><small>'+esc(d.notas)+'</small>':"")+'</td><td>'+esc(p?p.nome:"—")+'</td><td>'+esc(PROD_PURPOSES[d.produto]||"")+'</td><td>'+qtyCell(q)+'</td><td>'+(done?'<span class="pill g">Feito ✓</span>':'<span class="pill n">Pendente</span>')+'<br><button class="btn dark sm" style="margin-top:6px" onclick="togglePlanDone('+idx+')">'+(done?"Desmarcar":"Marcar como feito")+'</button><br><button class="btn g sm" style="margin-top:6px" onclick="planApply('+idx+')">Registrar aplicação</button></td></tr>'}).join("");
+ document.getElementById("condTable").innerHTML=COND_ITEMS.map(c=>{const p=prodById(c.produto);const q=computePlanQty(c.produto);const triggered=m?condTriggered(c,m):false;const done=!!S.weeklyPlan.condDone[wk+":"+c.id];const disp=(!m||!doseComplete(p))?q:(triggered?q:{kind:"ideal",text:"Não precisa aplicar",detail:"Condição não atendida na última medição ("+fmtDate(m.data)+")."});return '<tr><td><b>'+esc(c.tratamento)+'</b></td><td>'+esc(c.condicao)+'</td><td>'+esc(p?p.nome:"—")+'</td><td>'+esc(PROD_PURPOSES[c.produto]||"")+'</td><td>'+qtyCell(disp)+'</td><td>'+(done?'<span class="pill g">Feito ✓</span>':'<span class="pill n">Pendente</span>')+'<br><button class="btn dark sm" style="margin-top:6px" onclick="toggleCondDone(\''+c.id+'\')">'+(done?"Desmarcar":"Marcar como feito")+'</button><br><button class="btn g sm" style="margin-top:6px" onclick="planApplyCond(\''+c.id+'\')">Registrar aplicação</button></td></tr>'}).join("");
+ const doneCount=S.weeklyPlan.days.filter((d,idx)=>S.weeklyPlan.done[planDoneKey(idx)]).length;
+ const endD=new Date(wk+"T00:00:00");endD.setDate(endD.getDate()+6);
+ document.getElementById("planProgress").innerHTML='<b>'+doneCount+' de 7 dias</b> concluídos nesta semana ('+fmtDate(wk)+' a '+fmtDate(todayStr(endD))+').';
+ const pe=document.getElementById("planEditDay");if(pe&&!pe.dataset.init){pe.dataset.init="1";pe.value=String(todayIdx());fillPlanEdit();}
+}
+function fillPlanEdit(){if(!S.weeklyPlan)return;const idx=Number(document.getElementById("planEditDay").value);const d=S.weeklyPlan.days[idx];if(!d)return;document.getElementById("planEditTrat").value=d.tratamento;document.getElementById("planEditProd").value=d.produto;document.getElementById("planEditNotas").value=d.notas||""}
+function savePlanEdit(){const idx=Number(document.getElementById("planEditDay").value);const trat=document.getElementById("planEditTrat").value.trim();if(!trat){toast("Informe o tratamento do dia.");return}S.weeklyPlan.days[idx].tratamento=trat;S.weeklyPlan.days[idx].produto=document.getElementById("planEditProd").value;S.weeklyPlan.days[idx].notas=document.getElementById("planEditNotas").value.trim();S.events.push({id:uid(),tipo:"plano",data:todayStr(),hora:nowTime(),texto:"Plano semanal editado: "+S.weeklyPlan.days[idx].day+" — "+trat});save();renderPlano();renderDashboard();toast("Dia atualizado no plano semanal.")}
+function resetPlan(){if(!confirm("Restaurar o plano semanal padrão? Suas edições dos dias serão desfeitas (as marcações de feito desta semana serão mantidas)."))return;const keep=S.weeklyPlan?{done:S.weeklyPlan.done||{},condDone:S.weeklyPlan.condDone||{}}:{done:{},condDone:{}};S.weeklyPlan=defaultWeeklyPlan();S.weeklyPlan.done=keep.done;S.weeklyPlan.condDone=keep.condDone;save();renderPlano();renderDashboard();toast("Plano semanal restaurado para o padrão.")}
+function togglePlanDone(idx){const k=planDoneKey(idx);if(!S.weeklyPlan.done)S.weeklyPlan.done={};S.weeklyPlan.done[k]=!S.weeklyPlan.done[k];save();renderPlano();renderDashboard()}
+function toggleCondDone(id){const k=weekStart()+":"+id;if(!S.weeklyPlan.condDone)S.weeklyPlan.condDone={};S.weeklyPlan.condDone[k]=!S.weeklyPlan.condDone[k];save();renderPlano();renderDashboard()}
+function planApply(idx){const d=S.weeklyPlan.days[idx];const q=computePlanQty(d.produto);prefillApplication(d.produto,q,d.tratamento)}
+function planApplyCond(id){const c=COND_ITEMS.find(x=>x.id===id);const q=computePlanQty(c.produto);prefillApplication(c.produto,q,c.tratamento)}
+function prefillApplication(prodId,q,finalidade){fillSelects();document.getElementById("aProd").value=prodId;if(q&&q.kind==="ok")document.getElementById("aQtd").value=Number(q.qty).toFixed(2);else document.getElementById("aQtd").value="";document.getElementById("aFinalidade").value=finalidade||"";document.getElementById("aData").value=todayStr();document.getElementById("aHora").value=nowTime();go("aplicacoes");toast(q&&q.kind==="ok"?"Aplicação pré-preenchida com a quantidade calculada. Confirme e registre.":"Aplicação pré-preenchida. Sem quantidade calculada — complete conforme o rótulo.")}
+function renderDashPlan(){const el=document.getElementById("dashPlan");if(!el)return;if(!S.weeklyPlan)S.weeklyPlan=defaultWeeklyPlan();const doneCount=S.weeklyPlan.days.filter((d,idx)=>S.weeklyPlan.done&&S.weeklyPlan.done[planDoneKey(idx)]).length;const idx=todayIdx();const d=S.weeklyPlan.days[idx];const q=computePlanQty(d.produto);const p=prodById(d.produto);el.innerHTML='<div class="row"><span class="k">Progresso da semana</span><span class="v">'+doneCount+' de 7 dias concluídos</span></div><div class="row"><span class="k">Hoje ('+esc(d.day)+')</span><span class="v" style="text-align:left;max-width:65%">'+esc(d.tratamento)+'</span></div><div class="row"><span class="k">Produto de hoje</span><span class="v">'+esc(p?p.nome:"—")+'</span></div><div class="row"><span class="k">Quantidade</span><span class="v">'+esc(q.text)+'</span></div><div class="row"><span class="k">Por quê</span><span class="v" style="text-align:left;max-width:65%">'+esc(PROD_PURPOSES[d.produto]||"")+'</span></div>';}
+
 /* ============ MEDIÇÕES ============ */
 document.getElementById("formMeas").addEventListener("submit",e=>{e.preventDefault();
  const m={id:uid(),ts:Date.now(),data:document.getElementById("mData").value,hora:document.getElementById("mHora").value,ph:parseFloat(document.getElementById("mPh").value),cloro:parseFloat(document.getElementById("mCloro").value),alc:parseFloat(document.getElementById("mAlc").value),temp:document.getElementById("mTemp").value===""?null:parseFloat(document.getElementById("mTemp").value),aparencia:document.getElementById("mAparencia").value,algas:document.getElementById("mAlgas").value,turbidez:document.getElementById("mTurb").value,odor:document.getElementById("mOdor").value,obs:document.getElementById("mObs").value,resp:S.settings.responsavel||""};
@@ -481,7 +576,7 @@ function doApplication(pid,qtd){
 }
 function renderAppList(){const el=document.getElementById("appList");if(!S.applications.length){el.innerHTML='<p style="color:var(--mut)">Nenhuma aplicação registrada.</p>';return}el.innerHTML=[...S.applications].reverse().map(a=>{const p=prodById(a.produto);return '<div class="row"><span class="k">'+fmtDateTime(a.data,a.hora)+'<br><small>'+esc(a.finalidade||"")+'</small></span><span class="v">'+fmtNum(a.qtd,2)+" "+(p?p.unidade:"")+" — "+esc(p?p.nome:"")+'<br><button class="btn dark sm" onclick="delApp(\''+a.id+'\')">Excluir (estorna)</button></span></div>'}).join("")}
 function delApp(id){const a=S.applications.find(x=>x.id===id);if(!a)return;if(!confirm("Excluir esta aplicação? O estoque será estornado."))return;const p=prodById(a.produto);if(p&&p.estoque!=null)p.estoque=Math.round((p.estoque+a.qtd)*100)/100;S.applications=S.applications.filter(x=>x.id!==id);S.events.push({id:uid(),tipo:"aplicacao",data:todayStr(),hora:nowTime(),texto:"Aplicação excluída (estorno): "+fmtNum(a.qtd,2)+" "+(p?p.unidade:"")+" de "+(p?p.nome:"")+"."});save();renderAppList();renderStock();renderDashboard();toast("Aplicação excluída e estoque estornado.")}
-function fillSelects(){const opts=S.products.map(p=>'<option value="'+p.id+'">'+esc(p.nome)+" ("+p.unidade+")</option>").join("");document.getElementById("cProd").innerHTML=opts;document.getElementById("aProd").innerHTML=opts;document.getElementById("mvProd").innerHTML=opts;}
+function fillSelects(){const opts=S.products.map(p=>'<option value="'+p.id+'">'+esc(p.nome)+" ("+p.unidade+")</option>").join("");document.getElementById("cProd").innerHTML=opts;document.getElementById("aProd").innerHTML=opts;document.getElementById("mvProd").innerHTML=opts;const pe=document.getElementById("planEditProd");if(pe)pe.innerHTML=opts;}
 /* ============ ESTOQUE ============ */
 function durationEstimate(p){
  const cons=S.movements.filter(m=>m.produto===p.id&&m.tipo==="saida");
@@ -550,7 +645,7 @@ function exportCSV(){
  toast("Relatório CSV baixado.");
 }
 function exportBackup(){download("backup-piscina-graj-"+todayStr()+".json",JSON.stringify(S,null,2),"application/json");toast("Backup exportado.")}
-function importBackup(ev){const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const p=JSON.parse(rd.result);if(!p.products||!p.measurements)throw new Error("formato");if(!confirm("Restaurar este backup? Todos os dados atuais serão substituídos."))return;S=p;save();initAll();toast("Backup restaurado.")}catch(e){alert("Arquivo de backup inválido.")}};rd.readAsText(f);ev.target.value=""}
+function importBackup(ev){const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const p=JSON.parse(rd.result);if(!p.products||!p.measurements)throw new Error("formato");if(!confirm("Restaurar este backup? Todos os dados atuais serão substituídos."))return;if(!p.weeklyPlan)p.weeklyPlan=defaultWeeklyPlan();if(!p.checklist)p.checklist={daily:{},weekly:{}};S=p;save();initAll();toast("Backup restaurado.")}catch(e){alert("Arquivo de backup inválido.")}};rd.readAsText(f);ev.target.value=""}
 function clearAll(){if(!confirm("Apagar TODOS os dados (medições, aplicações, estoque, checklist)? Esta ação não pode ser desfeita. Faça um backup antes."))return;S=blankState();save();initAll();toast("Todos os dados foram apagados. Sistema vazio novamente.")}
 /* ============ CONFIGURAÇÕES ============ */
 function saveResp(){S.settings.responsavel=document.getElementById("cfgResp").value.trim();save();initMeasForm();renderDashboard();toast("Responsável salvo.")}
@@ -593,7 +688,7 @@ function initAll(){
  const d=new Date();const weekAgo=new Date();weekAgo.setDate(weekAgo.getDate()-7);
  document.getElementById("rDe").value=todayStr(weekAgo);document.getElementById("rAte").value=todayStr();
  document.getElementById("hDe").value=todayStr(weekAgo);document.getElementById("hAte").value=todayStr();
- initMeasForm();renderMeasList();renderAppList();renderStock();renderChecklist();renderProdConfig();renderDashboard();renderHistorico();
+ initMeasForm();renderMeasList();renderAppList();renderStock();renderChecklist();renderProdConfig();renderPlano();renderDashboard();renderHistorico();
 }
 initAll();
 </script>
