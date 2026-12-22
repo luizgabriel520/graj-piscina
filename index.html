@@ -160,7 +160,7 @@ canvas{width:100%;height:180px;display:block}
         <div class="card"><h2>🔔 Alertas</h2><div id="dashAlerts"></div></div>
       </div>
       <div class="grid g2" style="margin-top:16px">
-        <div class="card"><h2>📦 Controle de Estoque</h2><div style="color:var(--mut);font-size:13px;margin-bottom:8px">7 produtos cadastrados</div><div id="dashStock"></div><button class="btn dark block" style="margin-top:12px" onclick="go('estoque')">Ver Estoque</button></div>
+        <div class="card"><h2>📦 Controle de Estoque</h2><div style="color:var(--mut);font-size:13px;margin-bottom:8px">8 produtos cadastrados</div><div id="dashStock"></div><button class="btn dark block" style="margin-top:12px" onclick="go('estoque')">Ver Estoque</button></div>
         <div class="card"><h2>🚀 Ações Rápidas</h2><div class="actions">
           <button class="btn blue" onclick="go('medicoes')">💧 Registrar Medição</button>
           <button class="btn g" onclick="go('aplicacoes')">🧪 Registrar Aplicação</button>
@@ -184,7 +184,7 @@ canvas{width:100%;height:180px;display:block}
             <div class="field"><label>Cloro Livre (ppm) *</label><input type="number" id="mCloro" step="0.1" min="0" required ><span class="ideal">(ideal: 1,0–3,0 ppm)</span></div>
             <div class="field"><label>Alcalinidade (ppm) *</label><input type="number" id="mAlc" step="1" min="0" required ><span class="ideal">(ideal: 80–120 ppm)</span></div>
             <div class="field"><label>Temperatura (°C) — opcional</label><input type="number" id="mTemp" step="0.1" placeholder="26"></div>
-            <div class="field"><label>Aparência *</label><select id="mAparencia"><option>Cristalina</option><option>Turva</option><option>Verde</option><option>Esverdeada</option><option>Leitosa</option></select></div>
+            <div class="field"><label>Aparência *</label><select id="mAparencia"><option>Cristalina</option><option>Turva</option><option>Muito Turva (fundo não visível)</option><option>Verde</option><option>Esverdeada</option><option>Leitosa</option></select></div>
             <div class="field"><label>Algas</label><select id="mAlgas"><option value="nao">Ausentes</option><option value="sim">Presentes</option></select></div>
             <div class="field"><label>Turbidez</label><select id="mTurb"><option value="nao">Ausente</option><option value="sim">Presente</option></select></div>
             <div class="field"><label>Odor</label><select id="mOdor"><option value="nao">Sem odor forte</option><option value="sim">Odor forte</option></select></div>
@@ -210,7 +210,7 @@ canvas{width:100%;height:180px;display:block}
           <div id="calcResult" style="margin-top:14px"></div>
         </div>
         <div class="card"><h2>Como funciona</h2>
-          <p style="font-size:14px;color:var(--mut)">1. Os 7 produtos já vêm com a regra do rótulo <b style="color:var(--txt)">HTH</b> cadastrada em <b style="color:var(--txt)">Configurações → produto</b> (modos: por variação, dose fixa ou por faixa — o Elevador de pH HTH usa tabela por faixa). Se o seu produto for de outra marca ou outro modelo HTH, corrija a regra ali antes de usar.</p>
+          <p style="font-size:14px;color:var(--mut)">1. Os 8 produtos já vêm com a regra do rótulo <b style="color:var(--txt)">HTH</b> cadastrada em <b style="color:var(--txt)">Configurações → produto</b> (modos: por variação, dose fixa ou por faixa — o Elevador de pH HTH usa tabela por faixa). Se o seu produto for de outra marca ou outro modelo HTH, corrija a regra ali antes de usar.</p>
           <p style="font-size:14px;color:var(--mut);margin-top:8px">2. Se o parâmetro já estiver no ideal, o sistema informa que não precisa aplicar nada.</p>
           <p style="font-size:14px;color:var(--mut);margin-top:8px">3. Sem a regra completa, o cálculo exato é bloqueado — nunca usamos dosagem genérica como recomendação oficial.</p>
           <p style="font-size:14px;color:var(--mut);margin-top:8px">4. Após aplicar, registre a aplicação em <b style="color:var(--txt)">Aplicações</b> e faça nova medição antes de liberar o banho.</p>
@@ -228,6 +228,9 @@ canvas{width:100%;height:180px;display:block}
       </div>
       <div class="card" style="margin-top:16px"><h2>⚠️ Somente se necessário</h2><p style="color:var(--mut);font-size:14px;margin-bottom:12px">Estes tratamentos nunca entram como dose fixa semanal. Só entram quando a condição acontece — e a quantidade também só é calculada com a regra do rótulo e a última medição.</p>
         <div class="tablewrap"><table><thead><tr><th>Tratamento</th><th>Quando</th><th>Produto</th><th>Finalidade / Por quê</th><th>Quantidade</th><th>Status</th></tr></thead><tbody id="condTable"></tbody></table></div>
+      </div>
+      <div class="card" style="margin-top:16px"><h2>🛡️ Prevenção semanal (1x/semana)</h2><p style="color:var(--mut);font-size:14px;margin-bottom:12px">Clarificante de manutenção e prevenção de algas — 1 vez por semana, com a filtração ligada, 10 min após o cloro. Não são tratamentos de emergência: água muito turva usa Solução Água Turva e algas usam Algicida Choque.</p>
+        <div class="tablewrap"><table><thead><tr><th>Produto</th><th>Finalidade / Por quê</th><th>Quantidade</th><th>Ação</th></tr></thead><tbody id="prevTable"></tbody></table></div>
       </div>
       <div class="card" style="margin-top:16px"><h2>✏️ Editar dia da semana</h2>
         <div class="formgrid">
@@ -263,7 +266,8 @@ canvas{width:100%;height:180px;display:block}
 
     <!-- ESTOQUE -->
     <section class="section" id="sec-estoque">
-      <h1>📦 Estoque</h1><p style="color:var(--mut);margin:6px 0 16px">7 produtos cadastrados. A estimativa de duração só é calculada quando há histórico real de consumo.</p>
+      <h1>📦 Estoque</h1><p style="color:var(--mut);margin:6px 0 16px">8 produtos cadastrados. A estimativa de duração só é calculada quando há histórico real de consumo.</p>
+      <div id="stockSummary" style="margin-bottom:12px"></div>
       <div id="stockList" class="grid g2"></div>
       <div class="card" style="margin-top:16px"><h2>📥 Entrada / Saída Manual</h2><form id="formMov" class="formgrid">
         <div class="field"><label>Produto *</label><select id="mvProd"></select></div>
@@ -325,17 +329,17 @@ canvas{width:100%;height:180px;display:block}
           <div class="row"><span class="k">Aparência</span><span class="v">Cristalina, sem turbidez, sem algas, sem odor forte</span></div>
         </div>
         <div class="card"><h2>Sistema</h2>
-          <div class="row"><span class="k">Versão</span><span class="v">1.4 — estática (GitHub + Netlify)</span></div>
+          <div class="row"><span class="k">Versão</span><span class="v">1.5 — estática (GitHub + Netlify)</span></div>
           <div class="row"><span class="k">Armazenamento</span><span class="v">Local (localStorage, neste navegador)</span></div>
           <div class="row"><span class="k">Operador</span><span class="v">Único — sem login</span></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn dark" onclick="exportBackup()">Exportar Backup</button><button class="btn red" onclick="clearAll()">Apagar Todos os Dados</button></div>
           <p style="font-size:13px;color:var(--mut);margin-top:12px">Os dados ficam salvos neste navegador/dispositivo. Faça backup regularmente antes de trocar de aparelho.</p>
         </div>
       </div>
-      <div class="card" style="margin-top:16px"><h2>Produtos — dados técnicos do rótulo (HTH)</h2><p style="color:var(--mut);font-size:14px;margin-bottom:12px">Os 7 produtos já vêm com os dados técnicos do rótulo <b style="color:var(--txt)">HTH</b> cadastrados (marca confirmada em 22/12/2026). Confira e corrija aqui se o seu produto for outro modelo HTH ou de outra marca. A calculadora só calcula doses quando a regra de dosagem estiver completa.</p><div class="alert y">⚠️ <b>Cloro cadastrado como Cloro Concentrado Tradicional HTH (65%).</b> Se o balde for o Pace Ação Total, avise — a dose de choque muda.</div><div id="prodConfig"></div></div>
+      <div class="card" style="margin-top:16px"><h2>Produtos — dados técnicos do rótulo (HTH)</h2><p style="color:var(--mut);font-size:14px;margin-bottom:12px">Os 8 produtos já vêm com os dados técnicos do rótulo <b style="color:var(--txt)">HTH</b> cadastrados (marca confirmada em 22/12/2026). Confira e corrija aqui se o seu produto for outro modelo HTH ou de outra marca. A calculadora só calcula doses quando a regra de dosagem estiver completa.</p><div class="alert y">⚠️ <b>Cloro cadastrado como Cloro Concentrado Tradicional HTH (65%).</b> Se o balde for o Pace Ação Total, avise — a dose de choque muda.</div><div id="prodConfig"></div></div>
     </section>
 
-    <div class="footer">GRAJ • Controle de Tratamento da Piscina | Versão 1.4 · 430.000 litros · Dados técnicos HTH<br>🛡️ Piscina sempre em condições ideais! &nbsp;•&nbsp; ✓ Dados salvos localmente</div>
+    <div class="footer">GRAJ • Controle de Tratamento da Piscina | Versão 1.5 · 430.000 litros · Dados técnicos HTH + estoque real<br>🛡️ Piscina sempre em condições ideais! &nbsp;•&nbsp; ✓ Dados salvos localmente</div>
   </main>
 </div>
 
@@ -357,10 +361,11 @@ const PROD_DEFS=[
  {id:"elev-ph",nome:"HTH Elevador de pH Pó",categoria:"Correção de pH",unidade:"kg"},
  {id:"elev-alc",nome:"HTH Elevador de Alcalinidade (pH Estável)",categoria:"Correção de alcalinidade",unidade:"kg"},
  {id:"ultra",nome:"HTH Ultra Clear",categoria:"Clarificante",unidade:"L"},
- {id:"agua-turva",nome:"HTH Solução Água Turva",categoria:"Correção de turbidez",unidade:"L"}
+ {id:"agua-turva",nome:"HTH Solução Água Turva",categoria:"Correção de turbidez",unidade:"L"},
+ {id:"maxfloc",nome:"HTH Clarifica Maxfloc",categoria:"Clarificante / floculante",unidade:"L"}
 ];
-/* ============ DADOS TÉCNICOS HTH (v1.4) — rótulos oficiais, marca confirmada por Luiz em 22/12/2026.
-   Todos os 7 produtos são HTH. Nenhuma dosagem de outra marca é usada.
+/* ============ DADOS TÉCNICOS HTH (v1.4–v1.5) — rótulos oficiais, marca confirmada por Luiz em 22/12/2026.
+   Todos os 8 produtos são HTH. Nenhuma dosagem de outra marca é usada.
    A dose do cloro assume o Cloro Concentrado Tradicional HTH (hipoclorito de
    cálcio, 65% de cloro ativo). Se o balde for o Pace Ação Total, avise — a
    dose de choque muda. */
@@ -368,12 +373,27 @@ const HTH_DEFAULTS={
  "cloro":{fabricante:"HTH",concentracao:"Hipoclorito de cálcio — 65% de cloro ativo",embalagem:"Balde (granulado)",infoTecnica:"Cloro Concentrado Tradicional HTH. Manutenção: 4 g/1.000 L, dia sim dia não, de preferência ao final do dia, filtração ligada. Choque/supercloração: 14 g/1.000 L. Liberar o banho só com cloro livre entre 1 e 3 ppm: se < 1 ppm, aumentar a dose e medir novamente após 2 h; se > 3 ppm, suspender a dosagem, manter a filtração e medir novamente após 6 h ou no dia seguinte. Produto cadastrado como Cloro Concentrado Tradicional HTH (65%). Se o balde for o Pace Ação Total, avise — a dose de choque muda.",instrucoes:"Para piscinas de fibra/vinil, diluir antes em balde limpo com água da própria piscina; nunca adicionar água ao produto. Espalhar com a filtração ligada.",restricoes:"Nunca misturar produtos no mesmo recipiente. Não aplicar junto com algicida de choque — o cloro entra após a recuperação da água.",esperaHoras:null,dose:{mode:"fixed",param:"cloro",amount:4,unit:"g",volumeLiters:1000,effect:null,source:"HTH — Cloro Concentrado Tradicional (hth.com.br/produtos/cloro-concentrado-tradicional)",shockAmount:14}},
  "alg-man":{fabricante:"HTH",concentracao:"Algicida sem cobre (fórmula HTH Previne Água Verde)",embalagem:"Frasco 1 L",infoTecnica:"HTH Previne Água Verde — algicida de manutenção, fórmula sem cobre. Dose: 5 ml/1.000 L, 1x por semana.",instrucoes:"Aplicar com a filtração ligada, 10 minutos após o cloro.",restricoes:"Nunca misturar produtos no mesmo recipiente.",esperaHoras:null,dose:{mode:"fixed",param:"geral",amount:5,unit:"ml",volumeLiters:1000,effect:null,source:"HTH — Previne Água Verde (blog.hth.com.br — Hora do Algicida; rótulo HTH)"}},
  "alg-choque":{fabricante:"HTH",concentracao:"Algicida de choque HTH Solução Água Verde",embalagem:"Frasco 1 L",infoTecnica:"HTH Solução Água Verde – Algicida Choque. Dose: 7 ml/1.000 L. Procedimento: escovar a piscina, recirculação ligada, aplicar, recircular 6 h, repouso de 8–12 h, aspirar o fundo na posição DRENAR, repor a água e aplicar o cloro HTH (supercloração). Repetir se necessário.",instrucoes:"Escovar a piscina antes de aplicar. Recirculação ligada; após aplicar, recircular 6 h, repousar 8–12 h e aspirar o fundo na posição DRENAR.",restricoes:"Não aplicar simultaneamente com cloro — o cloro HTH entra após a recuperação da água. Nunca misturar produtos no mesmo recipiente.",esperaHoras:12,dose:{mode:"fixed",param:"algas",amount:7,unit:"ml",volumeLiters:1000,effect:null,source:"HTH — Solução Água Verde – Algicida Choque (blog.hth.com.br; rótulo HTH)"}},
- "elev-ph":{fabricante:"HTH",concentracao:"Carbonato de sódio (barrilha) — 100%",embalagem:"Pote/saco (pó)",infoTecnica:"HTH Elevador de pH Pó (barrilha). Tabela oficial HTH por faixa de pH: pH 6,8–7,0 → 5,0 g/m³; pH abaixo de 6,8 → 10,0 g/m³. A HTH NÃO especifica dose para pH 7,0–7,2 (a faixa ideal HTH é 7,0–7,4; a faixa do sistema é 7,2–7,6) — nessa faixa não há dose calculada: meça novamente após 6 h de filtração e consulte o rótulo.",instrucoes:"Dissolver antes em balde com água da própria piscina, espalhar pelas laterais com a filtração ligada, filtrar 6 h e medir novamente; repetir a dose se necessário.",restricoes:"Nunca misturar produtos no mesmo recipiente. Não aplicar elevador de pH com pH acima do ideal — nenhum dos 7 produtos baixa o pH.",esperaHoras:6,dose:{mode:"faixa",param:"ph",amount:null,unit:"g",volumeLiters:1000,effect:null,source:"HTH — Elevador de pH Pó (hth.com.br/produtos/elevador-de-ph-po)",bandMid:5,bandLow:10,gapNote:"HTH não especifica dose para pH 7,0–7,2 — meça novamente após 6 h de filtração e consulte o rótulo."}},
+ "elev-ph":{fabricante:"HTH",concentracao:"Carbonato de sódio (barrilha) — 100%",embalagem:"Pote/saco (pó)",infoTecnica:"HTH Elevador de pH Pó (barrilha). Tabela oficial HTH por faixa de pH: pH 6,8–7,0 → 5,0 g/m³; pH abaixo de 6,8 → 10,0 g/m³. A HTH NÃO especifica dose para pH 7,0–7,2 (a faixa ideal HTH é 7,0–7,4; a faixa do sistema é 7,2–7,6) — nessa faixa não há dose calculada: meça novamente após 6 h de filtração e consulte o rótulo.",instrucoes:"Dissolver antes em balde com água da própria piscina, espalhar pelas laterais com a filtração ligada, filtrar 6 h e medir novamente; repetir a dose se necessário.",restricoes:"Nunca misturar produtos no mesmo recipiente. Não aplicar elevador de pH com pH acima do ideal — nenhum dos 8 produtos baixa o pH.",esperaHoras:6,dose:{mode:"faixa",param:"ph",amount:null,unit:"g",volumeLiters:1000,effect:null,source:"HTH — Elevador de pH Pó (hth.com.br/produtos/elevador-de-ph-po)",bandMid:5,bandLow:10,gapNote:"HTH não especifica dose para pH 7,0–7,2 — meça novamente após 6 h de filtração e consulte o rótulo."}},
  "elev-alc":{fabricante:"HTH",concentracao:"Bicarbonato de sódio (pH Estável HTH)",embalagem:"Saco/pote (pó)",infoTecnica:"HTH Elevador de Alcalinidade (pH Estável). Dose: 17 g/1.000 L elevam a alcalinidade em ~10 ppm. Liberação 1 h após a aplicação, com os parâmetros ajustados.",instrucoes:"Dissolver em balde com água da própria piscina, espalhar pelas laterais com a filtração ligada, filtrar 6 h e medir novamente; repetir se necessário.",restricoes:"Nunca misturar produtos no mesmo recipiente.",esperaHoras:1,dose:{mode:"delta",param:"alcalinidade",amount:17,unit:"g",volumeLiters:1000,effect:10,source:"HTH — Elevador de Alcalinidade (hth.com.br/produtos/elevador-de-alcalinidade)"}},
  "ultra":{fabricante:"HTH",concentracao:"Algicida + decantador 2 em 1, sem cobre",embalagem:"Frasco 1 L",infoTecnica:"HTH Ultra Clear — algicida + decantador 2 em 1, sem cobre. Dose: 10 ml/1.000 L, 1x por semana. Uso após conferir alcalinidade 80–120 ppm e pH 7,0–7,4. Piscina liberada 1 h após a adição, somente após aspiração e ajuste dos parâmetros. É um clarificante de manutenção semanal — NÃO é o tratamento para água muito turva (esse é a Solução Água Turva).",instrucoes:"Aplicar com a filtração ligada, 10 minutos após o cloro.",restricoes:"Nunca misturar produtos no mesmo recipiente.",esperaHoras:1,dose:{mode:"fixed",param:"geral",amount:10,unit:"ml",volumeLiters:1000,effect:null,source:"HTH — Ultra Clear (rótulo HTH)"}},
- "agua-turva":{fabricante:"HTH",concentracao:"Clarificante / floculante HTH Solução Água Turva",embalagem:"Frasco 1 L",infoTecnica:"HTH Solução Água Turva — clarificante/floculante. Dose: 20 ml/1.000 L. Procedimento: ajustar alcalinidade e pH primeiro, recirculação ligada, aplicar, recircular 5–10 min, repouso de 12 h, aspirar o fundo na posição DRENAR, repor a água e fazer supercloração com o cloro HTH.",instrucoes:"Ajustar alcalinidade e pH antes de aplicar. Recirculação ligada; após aplicar, recircular 5–10 min e repousar 12 h antes de aspirar.",restricoes:"Não aplicar sem antes ajustar alcalinidade e pH. Nunca misturar produtos no mesmo recipiente.",esperaHoras:12,dose:{mode:"fixed",param:"turbidez",amount:20,unit:"ml",volumeLiters:1000,effect:null,source:"HTH — Solução Água Turva (hth.com.br/como-tratar/agua-turva; blog.hth.com.br)"}}
+ "agua-turva":{fabricante:"HTH",concentracao:"Clarificante / floculante HTH Solução Água Turva",embalagem:"Frasco 1 L",infoTecnica:"HTH Solução Água Turva — clarificante/floculante. Dose: 20 ml/1.000 L. Procedimento: ajustar alcalinidade e pH primeiro, recirculação ligada, aplicar, recircular 5–10 min, repouso de 12 h, aspirar o fundo na posição DRENAR, repor a água e fazer supercloração com o cloro HTH.",instrucoes:"Ajustar alcalinidade e pH antes de aplicar. Recirculação ligada; após aplicar, recircular 5–10 min e repousar 12 h antes de aspirar.",restricoes:"Não aplicar sem antes ajustar alcalinidade e pH. Nunca misturar produtos no mesmo recipiente.",esperaHoras:12,dose:{mode:"fixed",param:"turbidez",amount:20,unit:"ml",volumeLiters:1000,effect:null,source:"HTH — Solução Água Turva (hth.com.br/como-tratar/agua-turva; blog.hth.com.br)"}},
+ "maxfloc":{fabricante:"HTH",concentracao:"Clarificante / floculante HTH Clarifica Maxfloc",embalagem:"Frasco 1 L",infoTecnica:"HTH Clarifica Maxfloc — clarificante/floculante. Manutenção (ação clarificante, água opaca): 1,5 ml/1.000 L, 1x por semana, filtração ligada, 10 min após o cloro, após ajustar alcalinidade 80–120 ppm e pH 7,0–7,4. Água suja (ação floculante, fundo visível): 6 ml/1.000 L, recirculação ligada, recircular 5–10 min, desligar e repousar 12 h, depois aspirar o fundo com o filtro na posição drenar. Água muito suja (fundo não visível): NÃO usar Maxfloc — usar HTH Solução Água Turva. Piscina utilizável 1 h após a adição, somente após aspiração e ajuste dos parâmetros.",instrucoes:"Manutenção: filtração ligada, 10 min após o cloro. Água suja: recirculação ligada, recircular 5–10 min, repousar 12 h e aspirar o fundo na posição drenar.",restricoes:"Não usar Maxfloc em água muito suja (fundo não visível) — usar Solução Água Turva. Nunca misturar produtos no mesmo recipiente.",esperaHoras:1,dose:{mode:"fixed",param:"geral",amount:1.5,unit:"ml",volumeLiters:1000,effect:null,source:"HTH — Clarifica Maxfloc (hth.com.br/produtos/clarifica-maxfloc)",altAmount:6,altLabel:"água suja — ação floculante"}}
 };
-function hthProduct(def){const h=HTH_DEFAULTS[def.id]||{};return{...def,fabricante:h.fabricante||"",concentracao:h.concentracao||"",estoque:null,estoqueMin:null,embalagem:h.embalagem||"",infoTecnica:h.infoTecnica||"",instrucoes:h.instrucoes||"",restricoes:h.restricoes||"",esperaHoras:(h.esperaHoras==null?null:h.esperaHoras),dose:{...(h.dose||{mode:"",param:"",amount:null,unit:"",volumeLiters:null,effect:null,source:""})}}}
+/* ============ ESTOQUE REAL (v1.5) — quantidades informadas por Luiz em 22/12/2026.
+   Mínimo sugerido = 1 dose/tratamento completo para 430.000 L (editável em
+   Estoque/Configurações). O estoque real só é aplicado onde ainda não há
+   valor digitado — nunca sobrescreve um estoque que o usuário já informou. */
+const REAL_STOCK={
+ "cloro":{estoque:15,estoqueMin:6.02},
+ "alg-man":{estoque:10,estoqueMin:2.15},
+ "alg-choque":{estoque:1,estoqueMin:3.01},
+ "elev-ph":{estoque:3.5,estoqueMin:4.3},
+ "elev-alc":{estoque:10,estoqueMin:7.31},
+ "ultra":{estoque:3,estoqueMin:4.3},
+ "agua-turva":{estoque:2,estoqueMin:8.6},
+ "maxfloc":{estoque:5,estoqueMin:2.58}
+};
+function hthProduct(def){const h=HTH_DEFAULTS[def.id]||{};const st=REAL_STOCK[def.id]||{};return{...def,fabricante:h.fabricante||"",concentracao:h.concentracao||"",estoque:(st.estoque==null?null:st.estoque),estoqueMin:(st.estoqueMin==null?null:st.estoqueMin),embalagem:h.embalagem||"",infoTecnica:h.infoTecnica||"",instrucoes:h.instrucoes||"",restricoes:h.restricoes||"",esperaHoras:(h.esperaHoras==null?null:h.esperaHoras),dose:{...(h.dose||{mode:"",param:"",amount:null,unit:"",volumeLiters:null,effect:null,source:""})}}}
 /* Aplica os dados HTH a produtos já salvos que ainda não têm regra completa
    (ex.: navegador do Luiz, que usava o sistema antes da v1.4). Preserva
    estoque, estoque mínimo e qualquer regra que o usuário já tenha completado. */
@@ -393,6 +413,9 @@ function migrateProducts(products){
    merged.dose={...(h.dose||{})};
   }
   if(!merged.dose)merged.dose={mode:"",param:"",amount:null,unit:"",volumeLiters:null,effect:null,source:""};
+  const st=REAL_STOCK[p.id]||{};
+  if(merged.estoque==null&&st.estoque!=null)merged.estoque=st.estoque;
+  if(merged.estoqueMin==null&&st.estoqueMin!=null)merged.estoqueMin=st.estoqueMin;
   return merged;
  });
 }
@@ -405,8 +428,9 @@ const PROD_PURPOSES={
  "alg-choque":"Tratamento de choque: elimina algas já presentes / água verde — somente quando necessário.",
  "elev-ph":"Corrige pH baixo, subindo o pH para 7,2–7,6.",
  "elev-alc":"Corrige alcalinidade baixa (80–120 ppm) e estabiliza o pH.",
- "ultra":"Deixa a água cristalina, aglomerando micropartículas para o filtro reter.",
- "agua-turva":"Corretivo para água turva — somente quando a água perde a transparência."
+ "ultra":"Prevenção semanal de algas + decantação (algicida e decantador 2 em 1, 10 ml/1.000 L). Não é o clarificante de manutenção — esse é o Maxfloc.",
+ "agua-turva":"Corretivo para água muito turva — somente quando o fundo não é visível.",
+ "maxfloc":"Clarificante de manutenção semanal (1,5 ml/1.000 L) para água opaca; ação floculante (6 ml/1.000 L) quando a água está suja e o fundo é visível. Água muito suja (fundo não visível) usa Solução Água Turva."
 };
 const WEEK_DAYS=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
 function defaultWeeklyPlan(){const daily="Medir pH, cloro e alcalinidade; verificar aspecto da água; cloro de manutenção conforme a medição.";return{days:[
@@ -422,8 +446,8 @@ const COND_ITEMS=[
  {id:"cond-choque",produto:"alg-choque",tratamento:"Tratamento de choque",condicao:"Somente se houver algas ou água verde"},
  {id:"cond-ph",produto:"elev-ph",tratamento:"Correção de pH",condicao:"Somente se pH < 7,2"},
  {id:"cond-alc",produto:"elev-alc",tratamento:"Correção de alcalinidade",condicao:"Somente se alcalinidade < 80 ppm"},
- {id:"cond-turva",produto:"agua-turva",tratamento:"Correção de água turva",condicao:"Somente se a água estiver turva / sem transparência"},
- {id:"cond-ultra",produto:"ultra",tratamento:"Clarificação da água",condicao:"Somente se a água não estiver cristalina"}
+ {id:"cond-turva",produto:"agua-turva",tratamento:"Correção de água muito turva",condicao:"Somente se a água estiver muito turva / fundo não visível"},
+ {id:"cond-maxfloc",produto:"maxfloc",variant:"floculante",tratamento:"Clarificação — água suja (floculante)",condicao:"Somente se a água estiver turva/suja e o fundo for visível"}
 ];
 function blankState(){return{settings:{responsavel:"",manualBlock:false},products:PROD_DEFS.map(hthProduct),measurements:[],applications:[],movements:[],events:[],checklist:{daily:{},weekly:{}},weeklyPlan:defaultWeeklyPlan()}}
 let S=load();
@@ -472,7 +496,7 @@ function alerts(){
   if(!(m.ph>=7.2&&m.ph<=7.6))out.push({t:"r",h:"pH fora da faixa",b:"pH medido: "+fmtNum(m.ph)+" (ideal: 7,2–7,6)."});
   if(!(m.cloro>=1.0&&m.cloro<=3.0))out.push({t:"r",h:"Cloro fora da faixa",b:"Cloro livre: "+fmtNum(m.cloro)+" ppm (ideal: 1,0–3,0 ppm)."});
   if(!(m.alc>=80&&m.alc<=120))out.push({t:"r",h:"Alcalinidade fora da faixa",b:"Alcalinidade: "+fmtNum(m.alc)+" ppm (ideal: 80–120 ppm)."});
-  if(m.turbidez==="sim")out.push({t:"y",h:"Água turva",b:"Verifique turbidez e avalie Solução Água Turva / Ultra Clear conforme o rótulo."});
+  if(m.turbidez==="sim")out.push({t:"y",h:"Água turva",b:"Verifique se o fundo é visível: fundo visível → HTH Clarifica Maxfloc (floculante); fundo não visível → Solução Água Turva, conforme o rótulo."});
   if(m.algas==="sim")out.push({t:"y",h:"Presença de algas",b:"Avalie tratamento com Algicida conforme o rótulo."});
   if(m.odor==="sim")out.push({t:"y",h:"Odor forte",b:"Verifique cloro e circulação."});
   if(m.data!==todayStr())out.push({t:"y",h:"Medição desatualizada",b:"A última medição não é de hoje."});
@@ -505,7 +529,8 @@ function renderDashboard(){
  const cd=S.checklist.daily[todayStr()];const done=DAILY_ITEMS.filter(i=>cd&&cd[i[0]]).length;
  document.getElementById("dashChecklist").innerHTML=DAILY_ITEMS.slice(0,4).map(i=>'<div class="checkitem '+(cd&&cd[i[0]]?"done":"")+'"><input type="checkbox" '+(cd&&cd[i[0]]?"checked":"")+' onchange="toggleCheck(\'daily\',\''+i[0]+'\',this.checked)"><span>'+i[1]+'</span></div>').join("")+'<p style="font-size:13px;color:var(--mut);margin-top:8px">'+done+' de '+DAILY_ITEMS.length+' concluídas hoje.</p>';
  document.getElementById("dashAlerts").innerHTML=alerts().map(a=>'<div class="alert '+a.t+'"><b>'+esc(a.h)+'</b><br>'+esc(a.b)+'</div>').join("");
- document.getElementById("dashStock").innerHTML=S.products.map(p=>{const pct=(p.estoque!=null&&p.estoqueMin!=null&&p.estoqueMin>0)?Math.min(100,Math.round(p.estoque/p.estoqueMin*50)):50;const cls=p.estoque==null?"":(p.estoqueMin!=null&&p.estoque<=p.estoqueMin)?"y":"";return '<div class="row"><span class="k">'+esc(p.nome)+'</span><span class="v">'+fmtQty(p.estoque,p.unidade)+'</span></div>'}).join("");
+ const dashBelow=S.products.filter(p=>{const c=stockCoverage(p);return c&&c.below});
+ document.getElementById("dashStock").innerHTML=(dashBelow.length?'<div class="alert r" style="margin-bottom:8px">⚠️ <b>'+dashBelow.length+' produto(s) abaixo de 1 dose:</b> '+dashBelow.map(p=>esc(p.nome)).join(", ")+'.</div>':"")+S.products.map(p=>{const cov=stockCoverage(p);return '<div class="row"><span class="k">'+esc(p.nome)+'</span><span class="v">'+fmtQty(p.estoque,p.unidade)+(cov?'<br><small>'+esc(cov.text)+(cov.below?' <span class="pill r">Abaixo de 1 dose</span>':"")+'</small>':"")+'</span></div>'}).join("");
  document.getElementById("manualBlockBtn").textContent=S.settings.manualBlock?"Remover bloqueio manual":"Bloquear piscina manualmente";
  renderDashPlan();
  renderDashApply();
@@ -537,11 +562,11 @@ function drawChart(cv,meas,msgId){
  series.forEach(s=>{ctx.strokeStyle=s[1];ctx.lineWidth=2;ctx.beginPath();pts.forEach((m,i)=>{const x=35+i*(W-45)/Math.max(1,pts.length-1);const y=H-25-(Math.min(150,s[2](m[s[0]]||0))/150)*(H-40);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.fillStyle=s[1];pts.forEach((m,i)=>{const x=35+i*(W-45)/Math.max(1,pts.length-1);const y=H-25-(Math.min(150,s[2](m[s[0]]||0))/150)*(H-40);ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill()})});
 }
 /* ============ PLANO SEMANAL — quantidade só da regra do rótulo + última medição ============ */
-function condTriggered(c,m){if(!m)return false;if(c.id==="cond-choque")return m.algas==="sim"||m.aparencia==="Verde"||m.aparencia==="Esverdeada";if(c.id==="cond-ph")return m.ph<7.2;if(c.id==="cond-alc")return m.alc<80;if(c.id==="cond-turva")return m.turbidez==="sim"||m.aparencia==="Turva"||m.aparencia==="Leitosa";if(c.id==="cond-ultra")return m.aparencia!=="Cristalina";return false}
+function condTriggered(c,m){if(!m)return false;if(c.id==="cond-choque")return m.algas==="sim"||m.aparencia==="Verde"||m.aparencia==="Esverdeada";if(c.id==="cond-ph")return m.ph<7.2;if(c.id==="cond-alc")return m.alc<80;if(c.id==="cond-turva")return m.aparencia==="Muito Turva (fundo não visível)"||m.aparencia==="Leitosa";if(c.id==="cond-maxfloc")return m.turbidez==="sim"&&m.aparencia!=="Muito Turva (fundo não visível)"&&m.aparencia!=="Leitosa";return false}
 /* Quantidade de um produto para uma medição m (última medição, ou valores
    digitados no formulário). Mesma função usada pelo Plano Semanal e pela
    Recomendação Imediata — nunca há duas lógicas de dosagem diferentes. */
-function computeQtyForProduct(prodId,m){
+function computeQtyForProduct(prodId,m,variant){
  const p=prodById(prodId);if(!p)return{kind:"none",text:"—",detail:""};
  if(!doseComplete(p))return{kind:"blocked",text:"Cadastrar regra do rótulo",detail:BLOCK_MSG};
  if(!m)return{kind:"nomeas",text:"Medir antes de calcular",detail:"Registre uma medição em Medições antes de calcular a quantidade."};
@@ -550,6 +575,8 @@ function computeQtyForProduct(prodId,m){
  if(prodId==="alg-choque"&&!(m.algas==="sim"||m.aparencia==="Verde"||m.aparencia==="Esverdeada"))return{kind:"ideal",text:"Não precisa aplicar",detail:"Sem algas e sem água verde na última medição."};
  if(prodId==="agua-turva"&&m.turbidez!=="sim"&&m.aparencia!=="Turva"&&m.aparencia!=="Leitosa")return{kind:"ideal",text:"Não precisa aplicar",detail:"Água sem turbidez na última medição."};
  if(prodId==="ultra"&&m.aparencia==="Cristalina")return{kind:"ideal",text:"Não precisa aplicar",detail:"Água já cristalina na última medição."};
+ /* HTH Clarifica Maxfloc — ação floculante (água suja, fundo visível): 6 ml/1.000 L. */
+ if(prodId==="maxfloc"&&variant==="floculante"){const raw=doseQtyRaw(prodId,"floculante");if(!raw)return{kind:"blocked",text:"Cadastrar regra do rótulo",detail:BLOCK_MSG};return{kind:"ok",qty:raw.qty,unit:raw.unit,text:raw.text,detail:raw.detail}}
  /* Regra por faixa (HTH Elevador de pH): tabela por faixa de pH, NÃO por 0,1.
     pH 6,8–7,0 → bandMid; pH < 6,8 → bandLow; pH 7,0–7,2 → lacuna HTH (sem dose). */
  if(d.mode==="faixa"){
@@ -562,12 +589,37 @@ function computeQtyForProduct(prodId,m){
   const formula="Tabela HTH: pH 6,8–7,0 → "+fmtNum(d.bandMid)+" g/m³; pH abaixo de 6,8 → "+fmtNum(d.bandLow)+" g/m³ · pH medido: "+fmtNum(cur)+" · volume: 430.000 L.";
   return{kind:"ok",qty,unit:d.unit,text:fmtNum(qty,2)+" "+d.unit,detail:formula+" Fonte: "+(d.source||"não informada")+"."};
  }
- /* Acima do ideal: nenhum dos 7 produtos baixa o parâmetro — nunca calcular. */
+ /* Acima do ideal: nenhum dos 8 produtos baixa o parâmetro — nunca calcular. */
  if(idealMap[d.param]){const cur=d.param==="ph"?m.ph:d.param==="cloro"?m.cloro:m.alc;if(cur>idealMap[d.param][1])return{kind:"ideal",text:"Não precisa aplicar",detail:"Parâmetro acima do ideal — não aplicar este produto."}}
  let qty,formula;
  if(d.mode==="delta"){if(!idealMap[d.param])return{kind:"blocked",text:"Cadastrar regra do rótulo",detail:"A regra por variação precisa de um parâmetro mensurável (pH, cloro ou alcalinidade). Complete o cadastro do produto."};const cur=d.param==="ph"?m.ph:d.param==="cloro"?m.cloro:m.alc;const alvo=d.param==="ph"?7.4:d.param==="cloro"?2.0:100;const delta=Math.abs(alvo-cur);if(delta===0)return{kind:"ideal",text:"Não precisa aplicar",detail:"Parâmetro já no valor desejado."};qty=Number(d.amount)*(delta/Number(d.effect))*(VOLUME/Number(d.volumeLiters));formula="Fórmula: "+fmtNum(d.amount)+" "+d.unit+" por "+Number(d.volumeLiters).toLocaleString("pt-BR")+" L para variar "+fmtNum(d.effect)+" — variação: "+fmtNum(delta)+" · volume: 430.000 L."}
  else{qty=Number(d.amount)*(VOLUME/Number(d.volumeLiters));formula="Fórmula: dose fixa de "+fmtNum(d.amount)+" "+d.unit+" por "+Number(d.volumeLiters).toLocaleString("pt-BR")+" L · volume: 430.000 L."}
  return{kind:"ok",qty,unit:d.unit,text:fmtNum(qty,2)+" "+d.unit,detail:formula+" Fonte: "+(d.source||"não informada")+"."};
+}
+/* Quantidade de UMA dose completa de um produto para 430.000 L, direto da
+   regra do rótulo, sem depender de medição (sem portas de "ideal"). Usada
+   pela cobertura de estoque e pela prevenção semanal. */
+function doseQtyRaw(prodId,variant){
+ const p=prodById(prodId);if(!p||!doseComplete(p))return null;
+ const d=p.dose;
+ if(d.mode==="faixa"){const qty=Number(d.bandLow)*(VOLUME/1000);return{qty,unit:d.unit,text:fmtNum(qty,2)+" "+d.unit,detail:"Tabela HTH: pH abaixo de 6,8 → "+fmtNum(d.bandLow)+" g/m³ · volume: 430.000 L. Fonte: "+(d.source||"não informada")+".",doseStock:toStockUnit(qty,d.unit,p.unidade)}}
+ if(prodId==="maxfloc"&&variant==="floculante"){const qty=Number(d.altAmount)*(VOLUME/Number(d.volumeLiters));return{qty,unit:d.unit,text:fmtNum(qty,2)+" "+d.unit,detail:"Dose floculante HTH: "+fmtNum(d.altAmount)+" "+d.unit+" por "+Number(d.volumeLiters).toLocaleString("pt-BR")+" L · volume: 430.000 L. Fonte: "+(d.source||"não informada")+".",doseStock:toStockUnit(qty,d.unit,p.unidade)}}
+ if(d.mode==="delta"){const qty=Number(d.amount)*(VOLUME/Number(d.volumeLiters));return{qty,unit:d.unit,text:fmtNum(qty,2)+" "+d.unit,detail:"Fórmula: "+fmtNum(d.amount)+" "+d.unit+" por "+Number(d.volumeLiters).toLocaleString("pt-BR")+" L para variar "+fmtNum(d.effect)+" · volume: 430.000 L. Fonte: "+(d.source||"não informada")+".",doseStock:toStockUnit(qty,d.unit,p.unidade)}}
+ const qty=Number(d.amount)*(VOLUME/Number(d.volumeLiters));return{qty,unit:d.unit,text:fmtNum(qty,2)+" "+d.unit,detail:"Fórmula: dose fixa de "+fmtNum(d.amount)+" "+d.unit+" por "+Number(d.volumeLiters).toLocaleString("pt-BR")+" L · volume: 430.000 L. Fonte: "+(d.source||"não informada")+".",doseStock:toStockUnit(qty,d.unit,p.unidade)}}
+const COV_LABELS={cloro:"manutenções","alg-man":"semanas","alg-choque":"tratamentos","elev-ph":"doses (pH < 6,8)","elev-alc":"passos de 10 ppm",ultra:"semanas","agua-turva":"tratamentos",maxfloc:"semanas (manutenção)"};
+/* Cobertura do estoque em doses/tratamentos completos. below=true quando o
+   estoque está abaixo do mínimo sugerido (1 dose) — nunca escondido. */
+function stockCoverage(p){
+ if(p.estoque==null)return null;
+ const raw=doseQtyRaw(p.id);
+ if(!raw||!raw.doseStock||raw.doseStock<=0)return null;
+ const doses=p.estoque/raw.doseStock;
+ let extra="";
+ if(p.id==="cloro"&&p.dose.shockAmount){const shockStock=toStockUnit(Number(p.dose.shockAmount)*(VOLUME/1000),p.dose.unit,p.unidade);extra=" ("+fmtNum(p.estoque/shockStock,2)+" choques)"}
+ if(p.id==="elev-ph"){const midStock=toStockUnit(Number(p.dose.bandMid)*(VOLUME/1000),p.dose.unit,p.unidade);extra=" ("+fmtNum(p.estoque/midStock,2)+" doses pH 6,8–7,0)"}
+ if(p.id==="maxfloc"){const floc=doseQtyRaw(p.id,"floculante");if(floc)extra=" ("+fmtNum(p.estoque/floc.doseStock,2)+" tratamentos água suja)"}
+ const below=p.estoqueMin!=null?p.estoque<p.estoqueMin:doses<1;
+ return{doses,label:COV_LABELS[p.id]||"doses",extra,below,text:fmtNum(doses,2)+" "+(COV_LABELS[p.id]||"doses")+extra};
 }
 function computePlanQty(prodId){return computeQtyForProduct(prodId,lastMeas())}
 function qtyCell(q){if(q.kind==="ok")return '<b>'+esc(q.text)+'</b><br><small>'+esc(q.detail)+'</small>';if(q.kind==="blocked")return '<span class="pill r">Cadastrar regra do rótulo</span><br><small>'+esc(q.detail)+'</small>';if(q.kind==="nomeas")return '<span class="pill y">Medir antes de calcular</span><br><small>'+esc(q.detail)+'</small>';if(q.kind==="gap")return '<span class="pill y">'+esc(q.text)+'</span><br><small>'+esc(q.detail)+'</small>';return '<span class="pill g">'+esc(q.text)+'</span><br><small>'+esc(q.detail||"")+'</small>'}
@@ -586,7 +638,7 @@ function computeRecommendations(m){
  if(hasNum(m.ph)){evaluated=true;
   if(m.ph<7.2&&m.ph>7.0)rows.push({type:"warn",param:"ph",paramLabel:"pH",measured:fmtNum(m.ph),ideal:"7,2–7,6",title:"pH 7,0–7,2 — HTH não especifica dose para esta faixa; meça novamente após 6 h de filtração e consulte o rótulo"});
   else if(m.ph<7.2)rows.push({type:"apply",param:"ph",paramLabel:"pH",measured:fmtNum(m.ph),ideal:"7,2–7,6",productId:"elev-ph",title:"pH baixo — aplicar Elevador de pH",purpose:PROD_PURPOSES["elev-ph"],target:7.4});
-  else if(m.ph>7.6)rows.push({type:"warn",param:"ph",paramLabel:"pH",measured:fmtNum(m.ph),ideal:"7,2–7,6",title:"pH acima do ideal — nenhum dos 7 produtos cadastrados baixa o pH; consulte o rótulo / não aplique elevador de pH"});
+  else if(m.ph>7.6)rows.push({type:"warn",param:"ph",paramLabel:"pH",measured:fmtNum(m.ph),ideal:"7,2–7,6",title:"pH acima do ideal — nenhum dos 8 produtos cadastrados baixa o pH; consulte o rótulo / não aplique elevador de pH"});
  }
  if(hasNum(m.cloro)){evaluated=true;
   if(m.cloro<1.0)rows.push({type:"apply",param:"cloro",paramLabel:"Cloro livre",measured:fmtNum(m.cloro)+" ppm",ideal:"1,0–3,0 ppm",productId:"cloro",title:"Cloro baixo — aplicar Cloro granulado HTH",purpose:PROD_PURPOSES["cloro"],target:2.0});
@@ -594,13 +646,20 @@ function computeRecommendations(m){
  }
  if(hasNum(m.alc)){evaluated=true;
   if(m.alc<80)rows.push({type:"apply",param:"alcalinidade",paramLabel:"Alcalinidade",measured:fmtNum(m.alc)+" ppm",ideal:"80–120 ppm",productId:"elev-alc",title:"Alcalinidade baixa — aplicar Elevador de Alcalinidade",purpose:PROD_PURPOSES["elev-alc"],target:100});
-  else if(m.alc>120)rows.push({type:"warn",param:"alcalinidade",paramLabel:"Alcalinidade",measured:fmtNum(m.alc)+" ppm",ideal:"80–120 ppm",title:"Alcalinidade acima do ideal — nenhum dos 7 produtos cadastrados baixa a alcalinidade; consulte o rótulo"});
+  else if(m.alc>120)rows.push({type:"warn",param:"alcalinidade",paramLabel:"Alcalinidade",measured:fmtNum(m.alc)+" ppm",ideal:"80–120 ppm",title:"Alcalinidade acima do ideal — nenhum dos 8 produtos cadastrados baixa a alcalinidade; consulte o rótulo"});
  }
- const turva=m.turbidez==="sim"||m.aparencia==="Turva"||m.aparencia==="Leitosa";
+ /* Turbidez em 3 níveis (HTH): muito turva (fundo NÃO visível) → Solução Água
+    Turva 20 ml; turva/suja (fundo visível) → Maxfloc floculante 6 ml; opaca
+    (aparência Turva, sem turbidez confirmada) → Maxfloc manutenção 1,5 ml.
+    Ultra Clear NÃO é recomendado para o mesmo sintoma — é prevenção semanal. */
+ const muitoTurva=m.aparencia==="Muito Turva (fundo não visível)"||m.aparencia==="Leitosa";
  const comAlgas=m.algas==="sim"||m.aparencia==="Verde"||m.aparencia==="Esverdeada";
- if(turva)rows.push({type:"apply",param:"turbidez",paramLabel:"Turbidez",measured:m.aparencia,ideal:"Ausente",productId:"agua-turva",title:"Água turva — aplicar Solução Água Turva",purpose:PROD_PURPOSES["agua-turva"],target:null});
+ const turvaSuja=m.turbidez==="sim"&&!muitoTurva;
+ const opaca=m.aparencia==="Turva"&&m.turbidez!=="sim"&&!muitoTurva;
+ if(muitoTurva)rows.push({type:"apply",param:"turbidez",paramLabel:"Turbidez",measured:m.aparencia,ideal:"Ausente",productId:"agua-turva",title:"Água muito turva (fundo não visível) — aplicar Solução Água Turva",purpose:PROD_PURPOSES["agua-turva"],target:null});
+ else if(turvaSuja)rows.push({type:"apply",param:"turbidez",paramLabel:"Turbidez",measured:m.aparencia,ideal:"Ausente",productId:"maxfloc",variant:"floculante",title:"Água turva/suja (fundo visível) — aplicar HTH Clarifica Maxfloc (ação floculante)",purpose:PROD_PURPOSES["maxfloc"],target:null});
  if(comAlgas)rows.push({type:"apply",param:"algas",paramLabel:"Algas",measured:m.aparencia,ideal:"Ausentes",productId:"alg-choque",title:"Algas presentes — aplicar Algicida Choque",purpose:PROD_PURPOSES["alg-choque"],target:null});
- if(m.aparencia&&m.aparencia!=="Cristalina"&&!turva&&!comAlgas)rows.push({type:"apply",param:"geral",paramLabel:"Aspecto",measured:m.aparencia,ideal:"Cristalina",productId:"ultra",title:"Água sem transparência — aplicar Ultra Clear",purpose:PROD_PURPOSES["ultra"],target:null});
+ if(opaca)rows.push({type:"apply",param:"geral",paramLabel:"Aspecto",measured:m.aparencia,ideal:"Cristalina",productId:"maxfloc",variant:"manutencao",title:"Água opaca (sem turbidez) — aplicar HTH Clarifica Maxfloc (manutenção)",purpose:PROD_PURPOSES["maxfloc"],target:null});
  if(m.odor==="sim")rows.push({type:"info",param:"odor",paramLabel:"Odor",measured:"Odor forte",ideal:"Ausente",title:"Odor forte — verificar cloro/pH e filtração; não aplicar produto só pelo odor"});
  const allIdeal=hasNum(m.ph)&&m.ph>=7.2&&m.ph<=7.6&&hasNum(m.cloro)&&m.cloro>=1.0&&m.cloro<=3.0&&hasNum(m.alc)&&m.alc>=80&&m.alc<=120&&m.aparencia==="Cristalina"&&m.algas==="nao"&&m.turbidez==="nao"&&m.odor==="nao";
  return{rows,evaluated,allIdeal};
@@ -609,7 +668,7 @@ const __recs={};const __recMeas={};
 function recRowHTML(row,m,key,idx){
  const p=row.productId?prodById(row.productId):null;
  let qtyHtml="";
- if(row.type==="apply"){const q=computeQtyForProduct(row.productId,m);row.qty=q;qtyHtml='<div style="margin-top:8px">'+qtyCell(q)+'</div>'}
+ if(row.type==="apply"){const q=computeQtyForProduct(row.productId,m,row.variant);row.qty=q;qtyHtml='<div style="margin-top:8px">'+qtyCell(q)+'</div>'}
  const wait=p&&p.esperaHoras!=null?'<div style="font-size:13px;margin-top:6px">⏱️ Tempo de espera: '+fmtNum(p.esperaHoras)+' h após a aplicação.</div>':(p?'<div style="font-size:13px;margin-top:6px">⏱️ Tempo de espera: não informado no cadastro — piscina bloqueada até nova medição.</div>':"");
  const instr=p&&p.instrucoes?'<div style="font-size:13px;margin-top:4px">Aplicação: '+esc(p.instrucoes)+'</div>':"";
  const restr=p&&p.restricoes?'<div style="font-size:13px;margin-top:4px">Cuidados: '+esc(p.restricoes)+'</div>':"";
@@ -648,7 +707,9 @@ function renderPlano(){
  document.getElementById("planPurposes").innerHTML=S.products.map(p=>'<div class="row"><span class="k"><b style="color:var(--txt)">'+esc(p.nome)+'</b><br><small>'+esc(p.categoria)+'</small></span><span class="v" style="text-align:left;font-weight:400;max-width:65%">'+esc(PROD_PURPOSES[p.id]||"")+'</span></div>').join("");
  const m=lastMeas();
  document.getElementById("planTable").innerHTML=S.weeklyPlan.days.map((d,idx)=>{const q=computePlanQty(d.produto);const done=!!S.weeklyPlan.done[planDoneKey(idx)];const p=prodById(d.produto);return '<tr><td><b>'+esc(d.day)+'</b>'+(idx===todayIdx()?' <span class="pill g">Hoje</span>':"")+'</td><td>'+esc(d.tratamento)+(d.notas?'<br><small>'+esc(d.notas)+'</small>':"")+'</td><td>'+esc(p?p.nome:"—")+'</td><td>'+esc(PROD_PURPOSES[d.produto]||"")+'</td><td>'+qtyCell(q)+'</td><td>'+(done?'<span class="pill g">Feito ✓</span>':'<span class="pill n">Pendente</span>')+'<br><button class="btn dark sm" style="margin-top:6px" onclick="togglePlanDone('+idx+')">'+(done?"Desmarcar":"Marcar como feito")+'</button><br><button class="btn g sm" style="margin-top:6px" onclick="planApply('+idx+')">Registrar aplicação</button></td></tr>'}).join("");
- document.getElementById("condTable").innerHTML=COND_ITEMS.map(c=>{const p=prodById(c.produto);const q=computePlanQty(c.produto);const triggered=m?condTriggered(c,m):false;const done=!!S.weeklyPlan.condDone[wk+":"+c.id];const disp=(!m||!doseComplete(p))?q:(triggered?q:{kind:"ideal",text:"Não precisa aplicar",detail:"Condição não atendida na última medição ("+fmtDate(m.data)+")."});return '<tr><td><b>'+esc(c.tratamento)+'</b></td><td>'+esc(c.condicao)+'</td><td>'+esc(p?p.nome:"—")+'</td><td>'+esc(PROD_PURPOSES[c.produto]||"")+'</td><td>'+qtyCell(disp)+'</td><td>'+(done?'<span class="pill g">Feito ✓</span>':'<span class="pill n">Pendente</span>')+'<br><button class="btn dark sm" style="margin-top:6px" onclick="toggleCondDone(\''+c.id+'\')">'+(done?"Desmarcar":"Marcar como feito")+'</button><br><button class="btn g sm" style="margin-top:6px" onclick="planApplyCond(\''+c.id+'\')">Registrar aplicação</button></td></tr>'}).join("");
+ document.getElementById("condTable").innerHTML=COND_ITEMS.map(c=>{const p=prodById(c.produto);const q=computeQtyForProduct(c.produto,m,c.variant);const triggered=m?condTriggered(c,m):false;const done=!!S.weeklyPlan.condDone[wk+":"+c.id];const disp=(!m||!doseComplete(p))?q:(triggered?q:{kind:"ideal",text:"Não precisa aplicar",detail:"Condição não atendida na última medição ("+fmtDate(m.data)+")."});return '<tr><td><b>'+esc(c.tratamento)+'</b></td><td>'+esc(c.condicao)+'</td><td>'+esc(p?p.nome:"—")+'</td><td>'+esc(PROD_PURPOSES[c.produto]||"")+'</td><td>'+qtyCell(disp)+'</td><td>'+(done?'<span class="pill g">Feito ✓</span>':'<span class="pill n">Pendente</span>')+'<br><button class="btn dark sm" style="margin-top:6px" onclick="toggleCondDone(\''+c.id+'\')">'+(done?"Desmarcar":"Marcar como feito")+'</button><br><button class="btn g sm" style="margin-top:6px" onclick="planApplyCond(\''+c.id+'\')">Registrar aplicação</button></td></tr>'}).join("");
+ const prev=[{produto:"maxfloc",variant:"manutencao"},{produto:"ultra",variant:null}];
+ document.getElementById("prevTable").innerHTML=prev.map(pr=>{const p=prodById(pr.produto);const raw=doseQtyRaw(pr.produto,pr.variant);const q=raw?{kind:"ok",qty:raw.qty,unit:raw.unit,text:raw.text,detail:raw.detail}:{kind:"blocked",text:"Cadastrar regra do rótulo",detail:BLOCK_MSG};return '<tr><td><b>'+esc(p?p.nome:"—")+'</b></td><td>'+esc(PROD_PURPOSES[pr.produto]||"")+'</td><td>'+qtyCell(q)+'</td><td><button class="btn g sm" onclick="planApplyPrev(\''+pr.produto+'\',\''+(pr.variant||"")+'\')">Registrar aplicação</button></td></tr>'}).join("");
  const doneCount=S.weeklyPlan.days.filter((d,idx)=>S.weeklyPlan.done[planDoneKey(idx)]).length;
  const endD=new Date(wk+"T00:00:00");endD.setDate(endD.getDate()+6);
  document.getElementById("planProgress").innerHTML='<b>'+doneCount+' de 7 dias</b> concluídos nesta semana ('+fmtDate(wk)+' a '+fmtDate(todayStr(endD))+').';
@@ -660,7 +721,8 @@ function resetPlan(){if(!confirm("Restaurar o plano semanal padrão? Suas ediç�
 function togglePlanDone(idx){const k=planDoneKey(idx);if(!S.weeklyPlan.done)S.weeklyPlan.done={};S.weeklyPlan.done[k]=!S.weeklyPlan.done[k];save();renderPlano();renderDashboard()}
 function toggleCondDone(id){const k=weekStart()+":"+id;if(!S.weeklyPlan.condDone)S.weeklyPlan.condDone={};S.weeklyPlan.condDone[k]=!S.weeklyPlan.condDone[k];save();renderPlano();renderDashboard()}
 function planApply(idx){const d=S.weeklyPlan.days[idx];const q=computePlanQty(d.produto);prefillApplication(d.produto,q,d.tratamento)}
-function planApplyCond(id){const c=COND_ITEMS.find(x=>x.id===id);const q=computePlanQty(c.produto);prefillApplication(c.produto,q,c.tratamento)}
+function planApplyCond(id){const c=COND_ITEMS.find(x=>x.id===id);const q=computeQtyForProduct(c.produto,lastMeas(),c.variant);prefillApplication(c.produto,q,c.tratamento)}
+function planApplyPrev(prodId,variant){const raw=doseQtyRaw(prodId,variant||null);const q=raw?{kind:"ok",qty:raw.qty,unit:raw.unit,text:raw.text,detail:raw.detail}:{kind:"blocked",text:"Cadastrar regra do rótulo",detail:BLOCK_MSG};prefillApplication(prodId,q,PROD_PURPOSES[prodId]||"")}
 /* A dose calculada sai em g/ml e o estoque é controlado em kg/L — o
    pré-preenchimento converte (g→kg, ml→L) para a baixa de estoque ficar certa. */
 function toStockUnit(qty,doseUnit,stockUnit){if(doseUnit==="g"&&stockUnit==="kg")return qty/1000;if(doseUnit==="ml"&&stockUnit==="L")return qty/1000;return qty}
@@ -687,7 +749,7 @@ function calcDose(){
  const r=document.getElementById("calcResult");
  const idealMap={ph:IDEAL.ph,cloro:IDEAL.cloro,alcalinidade:IDEAL.alc};
  if(idealMap[param]&&!isNaN(atual)&&atual>=idealMap[param][0]&&atual<=idealMap[param][1]){r.innerHTML='<div class="alert g">✅ Não precisa aplicar nenhum produto.<br>Parâmetro dentro do ideal!</div>';return}
- if(idealMap[param]&&!isNaN(atual)&&atual>idealMap[param][1]){r.innerHTML='<div class="alert y">⚠️ Parâmetro acima do ideal — não aplique este produto; nenhum dos 7 produtos cadastrados baixa este parâmetro. Consulte o rótulo.</div>';return}
+ if(idealMap[param]&&!isNaN(atual)&&atual>idealMap[param][1]){r.innerHTML='<div class="alert y">⚠️ Parâmetro acima do ideal — não aplique este produto; nenhum dos 8 produtos cadastrados baixa este parâmetro. Consulte o rótulo.</div>';return}
  if(!doseComplete(p)){r.innerHTML='<div class="alert r">'+esc(BLOCK_MSG)+'</div>';return}
  const d=p.dose;
  /* Regra por faixa (HTH Elevador de pH): usa a mesma lógica da recomendação. */
@@ -734,8 +796,11 @@ function durationEstimate(p){
 }
 function renderStock(){
  const el=document.getElementById("stockList");
- el.innerHTML=S.products.map(p=>{const st=p.estoque==null?'<span class="pill n">Não informado</span>':p.estoque<=0?'<span class="pill r">Esgotado</span>':(p.estoqueMin!=null&&p.estoque<=p.estoqueMin)?'<span class="pill y">Estoque baixo</span>':'<span class="pill g">Estoque normal</span>';const pct=(p.estoque!=null&&p.estoqueMin!=null&&p.estoqueMin>0)?Math.min(100,Math.round(p.estoque/p.estoqueMin*50)):null;
- return '<div class="card"><h2>📦 '+esc(p.nome)+'</h2><div class="row"><span class="k">Quantidade</span><span class="v">'+fmtQty(p.estoque,p.unidade)+'</span></div><div class="row"><span class="k">Estoque mínimo</span><span class="v">'+(p.estoqueMin==null?"não configurado":fmtNum(p.estoqueMin,2)+" "+p.unidade)+'</span></div><div class="row"><span class="k">Situação</span><span class="v">'+st+'</span></div><div class="row"><span class="k">Duração estimada</span><span class="v">'+durationEstimate(p)+'</span></div>'+(pct!=null?'<div class="bar" style="margin-top:10px"><i style="width:'+pct+'%"></i></div>':"")+'</div>'}).join("");
+ const belowList=S.products.filter(p=>{const c=stockCoverage(p);return c&&c.below});
+ const sumEl=document.getElementById("stockSummary");
+ if(sumEl)sumEl.innerHTML=belowList.length?'<div class="alert r">⚠️ <b>'+belowList.length+' produto(s) abaixo de 1 dose:</b> '+belowList.map(p=>{const c=stockCoverage(p);return esc(p.nome)+' ('+esc(c.text)+')'}).join(" · ")+'. Repor antes de precisar do tratamento.</div>':'<div class="alert g">✅ Todos os produtos têm ao menos 1 dose completa em estoque.</div>';
+ el.innerHTML=S.products.map(p=>{const st=p.estoque==null?'<span class="pill n">Não informado</span>':p.estoque<=0?'<span class="pill r">Esgotado</span>':(p.estoqueMin!=null&&p.estoque<=p.estoqueMin)?'<span class="pill y">Estoque baixo</span>':'<span class="pill g">Estoque normal</span>';const pct=(p.estoque!=null&&p.estoqueMin!=null&&p.estoqueMin>0)?Math.min(100,Math.round(p.estoque/p.estoqueMin*50)):null;const cov=stockCoverage(p);
+ return '<div class="card"><h2>📦 '+esc(p.nome)+'</h2><div class="row"><span class="k">Quantidade</span><span class="v">'+fmtQty(p.estoque,p.unidade)+'</span></div><div class="row"><span class="k">Estoque mínimo</span><span class="v">'+(p.estoqueMin==null?"não configurado":fmtNum(p.estoqueMin,2)+" "+p.unidade+" <small>(mínimo sugerido = 1 dose)</small>")+'</span></div><div class="row"><span class="k">Situação</span><span class="v">'+st+'</span></div><div class="row"><span class="k">Cobertura</span><span class="v">'+(cov?esc(cov.text)+(cov.below?' <span class="pill r">Abaixo de 1 dose</span>':""):"—")+'</span></div><div class="row"><span class="k">Duração estimada</span><span class="v">'+durationEstimate(p)+'</span></div>'+(pct!=null?'<div class="bar" style="margin-top:10px"><i style="width:'+pct+'%"></i></div>':"")+'</div>'}).join("");
  const ml=document.getElementById("movList");
  ml.innerHTML=S.movements.length?[...S.movements].reverse().slice(0,30).map(m=>{const p=prodById(m.produto);return '<div class="row"><span class="k">'+fmtDateTime(m.data,m.hora)+' — '+(m.tipo==="entrada"?"Entrada":"Saída")+'<br><small>'+esc(m.motivo||"")+'</small></span><span class="v">'+fmtNum(m.qtd,2)+" "+(p?p.unidade:"")+" — "+esc(p?p.nome:"")+'</span></div>'}).join(""):'<p style="color:var(--mut)">Nenhuma movimentação registrada.</p>';
 }
@@ -803,7 +868,7 @@ function renderProdConfig(){
   +'<div class="field"><label>Concentração</label><input data-p="'+idx+'" data-f="concentracao" value="'+esc(p.concentracao||"")+'" placeholder="Ex.: 65% cloro ativo"></div>'
   +'<div class="field"><label>Unidade</label><input data-p="'+idx+'" data-f="unidade" value="'+esc(p.unidade)+'"></div>'
   +'<div class="field"><label>Estoque atual ('+esc(p.unidade)+')</label><input type="number" step="0.01" data-p="'+idx+'" data-f="estoque" value="'+(p.estoque==null?"":p.estoque)+'"></div>'
-  +'<div class="field"><label>Estoque mínimo ('+esc(p.unidade)+')</label><input type="number" step="0.01" data-p="'+idx+'" data-f="estoqueMin" value="'+(p.estoqueMin==null?"":p.estoqueMin)+'"></div>'
+  +'<div class="field"><label>Estoque mínimo — mínimo sugerido = 1 dose ('+esc(p.unidade)+')</label><input type="number" step="0.01" data-p="'+idx+'" data-f="estoqueMin" value="'+(p.estoqueMin==null?"":p.estoqueMin)+'"></div>'
   +'<div class="field"><label>Quantidade da embalagem</label><input data-p="'+idx+'" data-f="embalagem" value="'+esc(p.embalagem||"")+'"></div>'
   +'<div class="field"><label>Tempo de espera para liberação (horas)</label><input type="number" step="0.5" min="0" data-p="'+idx+'" data-f="esperaHoras" value="'+(p.esperaHoras==null?"":p.esperaHoras)+'" placeholder="Conforme o rótulo"></div>'
   +'<div class="field"><label>Instruções de aplicação</label><input data-p="'+idx+'" data-f="instrucoes" value="'+esc(p.instrucoes||"")+'"></div>'
