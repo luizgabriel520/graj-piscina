@@ -48,6 +48,24 @@ Quantidades informadas por Luiz em 22/12/2026, já cadastradas como padrão no c
 - **Baixa de estoque:** cada aplicação registrada dá baixa automática (com conversão g→kg e ml→L) e a cobertura é recalculada na hora.
 - **“Clarificante 5 L” resolvido:** era o **HTH Clarifica Maxfloc** (confirmado por Luiz em 22/12/2026) — virou o 8º produto do sistema, com regra própria e estoque de 5 L.
 
+## Correção v1.5.1 — Maxfloc não aparecia na calculadora
+
+**Bug relatado por Luiz em 22/12/2026:** “Não tá aparecendo para calcular a quantidade de clarificante na calculadora” — o HTH Clarifica Maxfloc não aparecia nem como opção na Calculadora.
+
+**Causa raiz:** a migração (`migrateProducts()`) só atualizava os produtos que já existiam no `localStorage` salvo — nunca acrescentava produtos novos do `PROD_DEFS`. Quem já usava o site desde a v1.4 tinha um estado salvo com 7 produtos, então o Maxfloc (8º produto, incluído na v1.5) nunca entrava em `S.products`. Como o seletor da calculadora é montado a partir de `S.products`, o Maxfloc nem aparecia como opção. Navegadores novos funcionavam, porque o estado vazio é construído com os 8 produtos.
+
+**Segunda falha:** mesmo com o Maxfloc presente, a calculadora não tinha como escolher a dose floculante — o ramo de dose fixa usava sempre a dose de manutenção (1,5 ml/1.000 L = 645 ml). A dose de 6 ml/1.000 L (2.580 ml) era inalcançável na Calculadora, embora o parâmetro “Turbidez / água turva” existisse.
+
+**Correção:**
+1. **Migração genérica:** `migrateProducts()` agora acrescenta qualquer produto do `PROD_DEFS` que falte no estado salvo (com regra HTH e estoque real padrões), sem sobrescrever nenhum dado existente — medições, aplicações, movimentações, estoque digitado e configurações são preservados. A migração é salva no `localStorage` na primeira abertura. Vale para qualquer produto novo no futuro, não só para o Maxfloc. A mesma migração foi aplicada à restauração de backup.
+2. **Seletor de condição da água na Calculadora:** quando o produto selecionado tem dose alternativa no rótulo (hoje só o Maxfloc, `altAmount`), aparece um seletor com as duas opções HTH e as quantidades para 430.000 L:
+   - Manutenção — água opaca: 1,5 ml/1.000 L = **645 ml** (padrão quando o parâmetro é “Tratamento geral / manutenção”)
+   - Água suja — ação floculante (fundo visível): 6 ml/1.000 L = **2.580 ml** (padrão quando o parâmetro é “Turbidez / água turva”)
+   
+   O resultado mostra a fórmula, a fonte HTH, as instruções, o tempo de espera (1 h) e o aviso: “Água muito suja (fundo não visível): não usar Maxfloc — usar HTH Solução Água Turva.” O Maxfloc também passa a aparecer em Aplicações, Estoque, Configurações e Plano Semanal em navegadores com estado antigo, pois todos leem `S.products`.
+
+**Como verificar num navegador que já usava o site:** abra o site (a migração roda sozinha), vá em **Calculadora**, escolha **HTH Clarifica Maxfloc** no produto — o seletor de condição aparece. Com “Tratamento geral” o cálculo dá 645 ml; com “Turbidez / água turva” dá 2.580 ml. Em **Estoque**, o Maxfloc aparece com 5 L e mínimo de 2,58 L.
+
 ## Como usar (ativação)
 
 1. Abra o site e vá em **Configurações**: preencha o nome do responsável.

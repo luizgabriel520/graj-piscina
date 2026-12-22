@@ -204,6 +204,7 @@ canvas{width:100%;height:180px;display:block}
         <div class="card"><h2>Calcular</h2>
           <div class="field"><label>Produto *</label><select id="cProd"></select></div>
           <div class="field"><label>Parâmetro a corrigir *</label><select id="cParam"><option value="ph">pH</option><option value="cloro">Cloro livre</option><option value="alcalinidade">Alcalinidade</option><option value="algas">Algas</option><option value="turbidez">Turbidez / água turva</option><option value="geral">Tratamento geral / manutenção</option></select></div>
+          <div class="field" id="cVariantField" style="display:none"><label>Condição da água *</label><select id="cVariant"><option value="manutencao">Manutenção — água opaca: 1,5 ml/1.000 L = 645 ml</option><option value="floculante">Água suja — ação floculante (fundo visível): 6 ml/1.000 L = 2.580 ml</option></select><span class="ideal">Água muito suja (fundo não visível): não usar Maxfloc — usar HTH Solução Água Turva.</span></div>
           <div class="field"><label>Valor atual</label><input type="number" id="cAtual" step="0.1" placeholder="Ex.: 6,8"></div>
           <div class="field"><label>Valor desejado</label><input type="number" id="cDesejado" step="0.1" ></div>
           <button class="btn g block" onclick="calcDose()">Calcular Dosagem</button>
@@ -329,7 +330,7 @@ canvas{width:100%;height:180px;display:block}
           <div class="row"><span class="k">Aparência</span><span class="v">Cristalina, sem turbidez, sem algas, sem odor forte</span></div>
         </div>
         <div class="card"><h2>Sistema</h2>
-          <div class="row"><span class="k">Versão</span><span class="v">1.5 — estática (GitHub + Netlify)</span></div>
+          <div class="row"><span class="k">Versão</span><span class="v">1.5.1 — estática (GitHub + Netlify)</span></div>
           <div class="row"><span class="k">Armazenamento</span><span class="v">Local (localStorage, neste navegador)</span></div>
           <div class="row"><span class="k">Operador</span><span class="v">Único — sem login</span></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn dark" onclick="exportBackup()">Exportar Backup</button><button class="btn red" onclick="clearAll()">Apagar Todos os Dados</button></div>
@@ -339,7 +340,7 @@ canvas{width:100%;height:180px;display:block}
       <div class="card" style="margin-top:16px"><h2>Produtos — dados técnicos do rótulo (HTH)</h2><p style="color:var(--mut);font-size:14px;margin-bottom:12px">Os 8 produtos já vêm com os dados técnicos do rótulo <b style="color:var(--txt)">HTH</b> cadastrados (marca confirmada em 22/12/2026). Confira e corrija aqui se o seu produto for outro modelo HTH ou de outra marca. A calculadora só calcula doses quando a regra de dosagem estiver completa.</p><div class="alert y">⚠️ <b>Cloro cadastrado como Cloro Concentrado Tradicional HTH (65%).</b> Se o balde for o Pace Ação Total, avise — a dose de choque muda.</div><div id="prodConfig"></div></div>
     </section>
 
-    <div class="footer">GRAJ • Controle de Tratamento da Piscina | Versão 1.5 · 430.000 litros · Dados técnicos HTH + estoque real<br>🛡️ Piscina sempre em condições ideais! &nbsp;•&nbsp; ✓ Dados salvos localmente</div>
+    <div class="footer">GRAJ • Controle de Tratamento da Piscina | Versão 1.5.1 · 430.000 litros · Dados técnicos HTH + estoque real<br>🛡️ Piscina sempre em condições ideais! &nbsp;•&nbsp; ✓ Dados salvos localmente</div>
   </main>
 </div>
 
@@ -398,7 +399,7 @@ function hthProduct(def){const h=HTH_DEFAULTS[def.id]||{};const st=REAL_STOCK[de
    (ex.: navegador do Luiz, que usava o sistema antes da v1.4). Preserva
    estoque, estoque mínimo e qualquer regra que o usuário já tenha completado. */
 function migrateProducts(products){
- return products.map(p=>{
+ const out=products.map(p=>{
   const def=PROD_DEFS.find(d=>d.id===p.id);if(!def)return p;
   const h=HTH_DEFAULTS[p.id]||{};
   const merged={...p,...def};
@@ -418,6 +419,13 @@ function migrateProducts(products){
   if(merged.estoqueMin==null&&st.estoqueMin!=null)merged.estoqueMin=st.estoqueMin;
   return merged;
  });
+ /* Acrescenta os produtos do PROD_DEFS que ainda não existem no estado salvo
+    (ex.: Maxfloc, incluído na v1.5, num navegador com estado da v1.4 — a
+    calculadora nem mostrava o produto). Genérico: vale para qualquer produto
+    novo no futuro. Não sobrescreve nenhum dado existente — só adiciona o que
+    falta, já com a regra HTH e o estoque real padrões. */
+ PROD_DEFS.forEach(def=>{if(!out.some(x=>x.id===def.id))out.push(hthProduct(def))});
+ return out;
 }
 const DAILY_ITEMS=[["aparencia","Verificar aparência da água"],["algas","Verificar presença de algas"],["turbidez","Verificar turbidez"],["odor","Verificar odor"],["medicao","Realizar medições necessárias"],["filtro","Conferir funcionamento da circulação e filtração"],["obs","Registrar observações"]];
 const WEEKLY_ITEMS=[["estoque","Conferir estoque dos produtos"],["historico","Revisar histórico de medições"],["tendencias","Verificar tendências dos parâmetros"],["equip","Conferir equipamentos e condições operacionais"],["manut","Avaliar necessidade de manutenção"]];
@@ -692,6 +700,7 @@ function recCalc(key,idx){
  const row=(__recs[key]||[])[idx];const m=__recMeas[key];if(!row||!row.productId)return;
  fillSelects();document.getElementById("cProd").value=row.productId;
  document.getElementById("cParam").value=row.param||"geral";
+ updateCalcVariant();
  const cur=row.param==="ph"?m.ph:row.param==="cloro"?m.cloro:row.param==="alcalinidade"?m.alc:null;
  document.getElementById("cAtual").value=cur!=null?cur:"";
  document.getElementById("cDesejado").value=row.target!=null?row.target:"";
@@ -743,6 +752,19 @@ function doseComplete(p){const d=p.dose||{};if(!d.mode||!d.param||!d.unit||d.vol
  if(d.mode==="faixa")return d.bandMid!=null&&d.bandMid!==""&&d.bandLow!=null&&d.bandLow!=="";
  if(d.mode==="delta")return d.amount!=null&&d.amount!==""&&d.effect!=null&&d.effect!=="";
  return d.amount!=null&&d.amount!==""}
+/* Seletor de condição da água na calculadora — só aparece para produtos com
+   dose alternativa no rótulo (hoje só o HTH Clarifica Maxfloc, com altAmount).
+   Padrão: parâmetro "Turbidez / água turva" → floculante (6 ml/1.000 L);
+   demais parâmetros → manutenção (1,5 ml/1.000 L). */
+function updateCalcVariant(){
+ const p=prodById(document.getElementById("cProd").value);
+ const field=document.getElementById("cVariantField");
+ const sel=document.getElementById("cVariant");
+ if(!field||!sel)return;
+ if(!p||!p.dose||p.dose.altAmount==null){field.style.display="none";return}
+ field.style.display="block";
+ sel.value=document.getElementById("cParam").value==="turbidez"?"floculante":"manutencao";
+}
 function calcDose(){
  const p=prodById(document.getElementById("cProd").value);const param=document.getElementById("cParam").value;
  const atual=parseFloat(document.getElementById("cAtual").value),des=parseFloat(document.getElementById("cDesejado").value);
@@ -763,9 +785,15 @@ function calcDose(){
  }
  let qty,formula;
  if(d.mode==="delta"){if(isNaN(atual)||isNaN(des)||Number(d.effect)===0){r.innerHTML='<div class="alert y">Informe o valor atual e o valor desejado para calcular pela variação.</div>';return}const delta=Math.abs(des-atual);qty=Number(d.amount)*(delta/Number(d.effect))*(VOLUME/Number(d.volumeLiters));formula="Fórmula: "+fmtNum(d.amount)+" "+d.unit+" por "+Number(d.volumeLiters).toLocaleString("pt-BR")+" L para variar "+fmtNum(d.effect)+" — variação necessária: "+fmtNum(delta)+" · volume: 430.000 L."}
- else{qty=Number(d.amount)*(VOLUME/Number(d.volumeLiters));formula="Fórmula: dose fixa de "+fmtNum(d.amount)+" "+d.unit+" por "+Number(d.volumeLiters).toLocaleString("pt-BR")+" L · volume: 430.000 L."}
+ else{let amt=Number(d.amount);let variantLabel="dose fixa";
+  /* Produto com dose alternativa no rótulo (hoje só o Maxfloc): a variante
+     vem do seletor de condição da água — manutenção (1,5 ml) ou floculante
+     (6 ml). Sem o seletor, a dose floculante era inalcançável na calculadora. */
+  if(d.altAmount!=null){const v=document.getElementById("cVariant").value;if(v==="floculante"){amt=Number(d.altAmount);variantLabel="dose floculante (água suja, fundo visível)"}else{variantLabel="dose de manutenção (água opaca)"}}
+  qty=amt*(VOLUME/Number(d.volumeLiters));formula="Fórmula: "+variantLabel+" de "+fmtNum(amt)+" "+d.unit+" por "+Number(d.volumeLiters).toLocaleString("pt-BR")+" L · volume: 430.000 L."}
  const shock=p.id==="cloro"&&d.shockAmount?('<br>⚡ Dose de choque (supercloração HTH): '+fmtNum(d.shockAmount)+' g / 1.000 L = '+fmtNum(Number(d.shockAmount)*(VOLUME/1000),2)+' g para 430.000 L.<br>Produto cadastrado como Cloro Concentrado Tradicional HTH (65%). Se o balde for o Pace Ação Total, avise — a dose de choque muda.'):"";
- r.innerHTML='<div class="alert g"><b>Quantidade calculada: '+fmtNum(qty,2)+" "+esc(d.unit)+" de "+esc(p.nome)+'</b><br>'+esc(formula)+'<br>Fonte: '+esc(d.source)+shock+'<br>'+(p.instrucoes?("Aplicação: "+esc(p.instrucoes)+"<br>"):"")+(p.restricoes?("Cuidados: "+esc(p.restricoes)+"<br>"):"")+(p.esperaHoras!=null?("Tempo de espera: "+fmtNum(p.esperaHoras)+" h após a aplicação.<br>"):"Tempo de espera: não informado no cadastro — mantenha a piscina bloqueada até nova medição.")+'</div>';
+ const variantNote=p.id==="maxfloc"?'<br>⚠️ Água muito suja (fundo não visível): não usar Maxfloc — usar HTH Solução Água Turva.':"";
+ r.innerHTML='<div class="alert g"><b>Quantidade calculada: '+fmtNum(qty,2)+" "+esc(d.unit)+" de "+esc(p.nome)+'</b><br>'+esc(formula)+'<br>Fonte: '+esc(d.source)+shock+variantNote+'<br>'+(p.instrucoes?("Aplicação: "+esc(p.instrucoes)+"<br>"):"")+(p.restricoes?("Cuidados: "+esc(p.restricoes)+"<br>"):"")+(p.esperaHoras!=null?("Tempo de espera: "+fmtNum(p.esperaHoras)+" h após a aplicação.<br>"):"Tempo de espera: não informado no cadastro — mantenha a piscina bloqueada até nova medição.")+'</div>';
 }
 /* ============ APLICAÇÕES ============ */
 document.getElementById("formApp").addEventListener("submit",e=>{e.preventDefault();
@@ -856,7 +884,7 @@ function exportCSV(){
  toast("Relatório CSV baixado.");
 }
 function exportBackup(){download("backup-piscina-graj-"+todayStr()+".json",JSON.stringify(S,null,2),"application/json");toast("Backup exportado.")}
-function importBackup(ev){const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const p=JSON.parse(rd.result);if(!p.products||!p.measurements)throw new Error("formato");if(!confirm("Restaurar este backup? Todos os dados atuais serão substituídos."))return;if(!p.weeklyPlan)p.weeklyPlan=defaultWeeklyPlan();if(!p.checklist)p.checklist={daily:{},weekly:{}};S=p;save();initAll();toast("Backup restaurado.")}catch(e){alert("Arquivo de backup inválido.")}};rd.readAsText(f);ev.target.value=""}
+function importBackup(ev){const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const p=JSON.parse(rd.result);if(!p.products||!p.measurements)throw new Error("formato");if(!confirm("Restaurar este backup? Todos os dados atuais serão substituídos."))return;p.products=migrateProducts(p.products);if(!p.weeklyPlan)p.weeklyPlan=defaultWeeklyPlan();if(!p.checklist)p.checklist={daily:{},weekly:{}};S=p;save();initAll();toast("Backup restaurado.")}catch(e){alert("Arquivo de backup inválido.")}};rd.readAsText(f);ev.target.value=""}
 function clearAll(){if(!confirm("Apagar TODOS os dados (medições, aplicações, estoque, checklist)? Esta ação não pode ser desfeita. Faça um backup antes."))return;S=blankState();save();initAll();toast("Todos os dados foram apagados. Sistema vazio novamente.")}
 /* ============ CONFIGURAÇÕES ============ */
 function saveResp(){S.settings.responsavel=document.getElementById("cfgResp").value.trim();save();initMeasForm();renderDashboard();toast("Responsável salvo.")}
@@ -904,6 +932,10 @@ function initAll(){
  document.getElementById("hDe").value=todayStr(weekAgo);document.getElementById("hAte").value=todayStr();
  initMeasForm();renderMeasList();renderAppList();renderStock();renderChecklist();renderProdConfig();renderPlano();renderDashboard();renderHistorico();
  ["mPh","mCloro","mAlc","mAparencia","mAlgas","mTurb","mOdor"].forEach(id=>{const el=document.getElementById(id);if(el){el.addEventListener("input",updateLiveRec);el.addEventListener("change",updateLiveRec)}});
+ const cp=document.getElementById("cProd"),cpa=document.getElementById("cParam");
+ if(cp)cp.addEventListener("change",updateCalcVariant);
+ if(cpa)cpa.addEventListener("change",updateCalcVariant);
+ updateCalcVariant();
  updateLiveRec();
 }
 initAll();
