@@ -8,10 +8,30 @@ Sistema estático (um único `index.html`, sem build, sem dependências externas
 - **Faixas ideais:** pH 7,2–7,6 · cloro livre 1,0–3,0 ppm · alcalinidade 80–120 ppm · água cristalina.
 - **Dados:** salvos no `localStorage` deste navegador (`graj_piscina_v1`). Começa vazio — nenhuma medição, estoque ou gráfico inventado.
 
+## Dados técnicos HTH (v1.4)
+
+Todos os 7 produtos são da marca **HTH** (confirmado por Luiz em 22/12/2026) e já vêm com os dados técnicos do rótulo cadastrados no código — um navegador novo já calcula as doses sem precisar cadastrar nada. Os dados continuam editáveis em **Configurações → Produtos** (corrija ali se o seu produto for outro modelo HTH ou de outra marca). Se a regra de um produto for apagada, a calculadora, a recomendação imediata e o plano voltam a bloquear o cálculo com a mensagem de segurança.
+
+| Produto (nome oficial HTH) | Regra do rótulo | Para 430.000 L | Fonte |
+|---|---|---|---|
+| Cloro Concentrado Tradicional HTH (hipoclorito de cálcio, 65% cloro ativo) | Manutenção 4 g/1.000 L, dia sim dia não, ao final do dia; choque 14 g/1.000 L | Manutenção 1.720 g · choque 6.020 g | hth.com.br/produtos/cloro-concentrado-tradicional |
+| HTH Previne Água Verde (Algicida Manutenção) | 5 ml/1.000 L, 1x/semana, 10 min após o cloro | 2.150 ml/semana | blog.hth.com.br — Hora do Algicida; rótulo HTH |
+| HTH Solução Água Verde — Algicida Choque | 7 ml/1.000 L; escovar, recircular 6 h, repouso 8–12 h, aspirar em DRENAR, depois cloro | 3.010 ml · espera 12 h | blog.hth.com.br; rótulo HTH |
+| HTH Elevador de pH Pó (barrilha) | Tabela por faixa: pH 6,8–7,0 → 5,0 g/m³; pH < 6,8 → 10,0 g/m³ | 2.150 g / 4.300 g · espera 6 h | hth.com.br/produtos/elevador-de-ph-po |
+| HTH Elevador de Alcalinidade (pH Estável) | 17 g/1.000 L elevam ~10 ppm | 7.310 g por 10 ppm (ex.: 60 → 100 ppm = 29.240 g) · espera 1 h | hth.com.br/produtos/elevador-de-alcalinidade |
+| HTH Ultra Clear (algicida + decantador, sem cobre) | 10 ml/1.000 L, 1x/semana, 10 min após o cloro | 4.300 ml/semana · espera 1 h | rótulo HTH |
+| HTH Solução Água Turva | 20 ml/1.000 L; ajustar alcalinidade/pH antes, recircular 5–10 min, repouso 12 h, aspirar em DRENAR, depois supercloração | 8.600 ml · espera 12 h | hth.com.br/como-tratar/agua-turva; blog.hth.com.br |
+
+- **Lacuna do elevador de pH — não inventada:** a tabela HTH não especifica dose para **pH 7,0–7,2** (a faixa ideal HTH é 7,0–7,4; a do sistema é 7,2–7,6). Nessa faixa o sistema **não calcula dose** e mostra: “HTH não especifica dose para pH 7,0–7,2 — meça novamente após 6 h de filtração e consulte o rótulo.” A regra antiga de teste (100 g/10.000 L por 0,1 de pH) foi removida — nunca foi regra de rótulo.
+- **Cloro — premissa registrada:** o cloro está cadastrado como **Cloro Concentrado Tradicional HTH (65%)**. Se o balde for o **Pace Ação Total**, avise — a dose de choque muda. O aviso aparece em Configurações e no resultado da calculadora do cloro.
+- **Modos de regra:** dose fixa por volume (cloro, algicidas, Ultra Clear, Solução Água Turva), por variação (Elevador de Alcalinidade: 17 g/1.000 L por 10 ppm) e **por faixa** (Elevador de pH HTH). Calculadora, recomendação imediata e Plano Semanal usam a mesma função de dosagem.
+- **Unidades:** a dose é calculada em g/ml e o estoque é controlado em kg/L — ao pré-preencher uma aplicação, o sistema converte (g→kg, ml→L) para a baixa de estoque ficar certa.
+- **Migração:** navegadores que já usavam o sistema antes da v1.4 (regras vazias) recebem os dados HTH automaticamente ao abrir o site, sem perder estoque, medições ou aplicações — a migração é salva no `localStorage` na primeira abertura.
+
 ## Como usar (ativação)
 
 1. Abra o site e vá em **Configurações**: preencha o nome do responsável.
-2. Em **Configurações → Produtos**, preencha para cada produto o estoque real, o estoque mínimo e os dados técnicos do rótulo — principalmente a **regra de dosagem** (modo, parâmetro, quantidade, unidade, volume de referência em litros, efeito e fonte) e o **tempo de espera**.
+2. Em **Configurações → Produtos**, confira os dados técnicos HTH já cadastrados e preencha para cada produto o estoque real e o estoque mínimo. Se algum produto for outro modelo/marca, corrija a **regra de dosagem** (modo, parâmetro, quantidade, unidade, volume de referência em litros, efeito e fonte) e o **tempo de espera**.
 3. Sem a regra de dosagem completa, a **Calculadora de Dosagem** bloqueia o cálculo exato e exibe a mensagem de segurança — por desenho, nunca inventa dosagem.
 4. Registre a medição em **Medições** — assim que você digita os resultados, o painel **“Recomendação imediata”** já mostra o que jogar na piscina (produto, quantidade, finalidade e instruções). Registre a **Aplicação** (dá baixa automática no estoque) e faça uma **nova medição** antes de liberar o banho. A liberação exige medição de hoje dentro de todas as faixas, água cristalina, sem turbidez/algas/odor forte, sem tempo de espera pendente e sem bloqueio manual.
 
