@@ -66,6 +66,9 @@ h1{font-size:20px}h2{font-size:17px}h3{font-size:15px}
 .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 .alert{border-radius:10px;padding:12px 14px;margin-bottom:10px;font-size:14px;border:1px solid var(--line)}
 .alert.g{background:#0e2a1a;color:#a7f3c7}.alert.y{background:#332a08;color:#fde68a}.alert.r{background:#330f0f;color:#fecaca}
+.rec{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--panel2)}
+.rec.warn{border-color:#6b5310;background:#171207}
+.rec.info{border-color:#1d4ed8;background:#0d1526}
 .warnbox{background:#171207;border:1px solid #5c4a10;border-radius:12px;padding:14px 16px;font-size:14px;margin-bottom:16px}
 .warnbox b{color:var(--amber)}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -149,6 +152,7 @@ canvas{width:100%;height:180px;display:block}
           <div id="dashCalcResult" style="margin-top:12px"></div>
         </div>
       </div>
+      <div class="card" style="margin-top:16px"><h2>🧪 O que aplicar agora</h2><p style="color:var(--mut);font-size:14px;margin-bottom:12px">Com base na última medição — atualiza assim que você salva uma medição.</p><div id="dashApply"></div><button class="btn g block" style="margin-top:12px" onclick="go('medicoes')">Registrar Medição</button></div>
       <div class="card" style="margin-top:16px"><h2>📅 Plano Semanal — esta semana</h2><div id="dashPlan"></div><button class="btn g block" style="margin-top:12px" onclick="go('plano')">Abrir Plano Semanal</button></div>
       <div class="grid g3" style="margin-top:16px">
         <div class="card"><h2>📈 Evolução da Água (Últimos 7 Dias)</h2><canvas id="chart7" width="600" height="180"></canvas><div id="chart7Msg" style="font-size:13px;color:var(--mut);margin-top:8px"></div></div>
@@ -190,6 +194,7 @@ canvas{width:100%;height:180px;display:block}
         </form></div>
         <div class="card"><h2>Histórico de Medições</h2><div id="measList"></div></div>
       </div>
+      <div class="card" style="margin-top:16px"><h2>⚡ Recomendação imediata — o que jogar na piscina</h2><p style="color:var(--mut);font-size:14px;margin-bottom:12px">Atualiza enquanto você digita os resultados da medição — antes mesmo de salvar. A quantidade só é calculada com a regra do rótulo cadastrada em Configurações.</p><div id="liveRec"></div></div>
     </section>
 
     <!-- CALCULADORA -->
@@ -320,7 +325,7 @@ canvas{width:100%;height:180px;display:block}
           <div class="row"><span class="k">Aparência</span><span class="v">Cristalina, sem turbidez, sem algas, sem odor forte</span></div>
         </div>
         <div class="card"><h2>Sistema</h2>
-          <div class="row"><span class="k">Versão</span><span class="v">1.2 — estática (GitHub + Netlify)</span></div>
+          <div class="row"><span class="k">Versão</span><span class="v">1.3 — estática (GitHub + Netlify)</span></div>
           <div class="row"><span class="k">Armazenamento</span><span class="v">Local (localStorage, neste navegador)</span></div>
           <div class="row"><span class="k">Operador</span><span class="v">Único — sem login</span></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn dark" onclick="exportBackup()">Exportar Backup</button><button class="btn red" onclick="clearAll()">Apagar Todos os Dados</button></div>
@@ -330,7 +335,7 @@ canvas{width:100%;height:180px;display:block}
       <div class="card" style="margin-top:16px"><h2>Produtos — dados técnicos do rótulo</h2><p style="color:var(--mut);font-size:14px;margin-bottom:12px">Preencha a partir do rótulo ou da ficha técnica real de cada produto. A calculadora só calcula doses quando a regra de dosagem estiver completa.</p><div id="prodConfig"></div></div>
     </section>
 
-    <div class="footer">GRAJ • Controle de Tratamento da Piscina | Versão 1.2 · 430.000 litros<br>🛡️ Piscina sempre em condições ideais! &nbsp;•&nbsp; ✓ Dados salvos localmente</div>
+    <div class="footer">GRAJ • Controle de Tratamento da Piscina | Versão 1.3 · 430.000 litros<br>🛡️ Piscina sempre em condições ideais! &nbsp;•&nbsp; ✓ Dados salvos localmente</div>
   </main>
 </div>
 
@@ -466,6 +471,7 @@ function renderDashboard(){
  document.getElementById("dashStock").innerHTML=S.products.map(p=>{const pct=(p.estoque!=null&&p.estoqueMin!=null&&p.estoqueMin>0)?Math.min(100,Math.round(p.estoque/p.estoqueMin*50)):50;const cls=p.estoque==null?"":(p.estoqueMin!=null&&p.estoque<=p.estoqueMin)?"y":"";return '<div class="row"><span class="k">'+esc(p.nome)+'</span><span class="v">'+fmtQty(p.estoque,p.unidade)+'</span></div>'}).join("");
  document.getElementById("manualBlockBtn").textContent=S.settings.manualBlock?"Remover bloqueio manual":"Bloquear piscina manualmente";
  renderDashPlan();
+ renderDashApply();
  drawChart(document.getElementById("chart7"),lastDaysMeas(7),"chart7Msg");
  document.getElementById("topResp").textContent=S.settings.responsavel||"não configurado";
  document.getElementById("topDate").textContent=fmtFull(new Date());
@@ -495,10 +501,13 @@ function drawChart(cv,meas,msgId){
 }
 /* ============ PLANO SEMANAL — quantidade só da regra do rótulo + última medição ============ */
 function condTriggered(c,m){if(!m)return false;if(c.id==="cond-choque")return m.algas==="sim"||m.aparencia==="Verde"||m.aparencia==="Esverdeada";if(c.id==="cond-ph")return m.ph<7.2;if(c.id==="cond-alc")return m.alc<80;if(c.id==="cond-turva")return m.turbidez==="sim"||m.aparencia==="Turva"||m.aparencia==="Leitosa";if(c.id==="cond-ultra")return m.aparencia!=="Cristalina";return false}
-function computePlanQty(prodId){
+/* Quantidade de um produto para uma medição m (última medição, ou valores
+   digitados no formulário). Mesma função usada pelo Plano Semanal e pela
+   Recomendação Imediata — nunca há duas lógicas de dosagem diferentes. */
+function computeQtyForProduct(prodId,m){
  const p=prodById(prodId);if(!p)return{kind:"none",text:"—",detail:""};
  if(!doseComplete(p))return{kind:"blocked",text:"Cadastrar regra do rótulo",detail:BLOCK_MSG};
- const m=lastMeas();if(!m)return{kind:"nomeas",text:"Medir antes de calcular",detail:"Registre uma medição em Medições antes de calcular a quantidade."};
+ if(!m)return{kind:"nomeas",text:"Medir antes de calcular",detail:"Registre uma medição em Medições antes de calcular a quantidade."};
  const d=p.dose;const idealMap={ph:IDEAL.ph,cloro:IDEAL.cloro,alcalinidade:IDEAL.alc};
  if(idealMap[d.param]){const cur=d.param==="ph"?m.ph:d.param==="cloro"?m.cloro:m.alc;if(cur>=idealMap[d.param][0]&&cur<=idealMap[d.param][1])return{kind:"ideal",text:"Não precisa aplicar",detail:"Parâmetro já dentro do ideal na última medição ("+fmtDate(m.data)+")."}}
  if(prodId==="alg-choque"&&!(m.algas==="sim"||m.aparencia==="Verde"||m.aparencia==="Esverdeada"))return{kind:"ideal",text:"Não precisa aplicar",detail:"Sem algas e sem água verde na última medição."};
@@ -509,7 +518,74 @@ function computePlanQty(prodId){
  else{qty=Number(d.amount)*(VOLUME/Number(d.volumeLiters));formula="Fórmula: dose fixa de "+fmtNum(d.amount)+" "+d.unit+" por "+Number(d.volumeLiters).toLocaleString("pt-BR")+" L · volume: 430.000 L."}
  return{kind:"ok",qty,unit:d.unit,text:fmtNum(qty,2)+" "+d.unit,detail:formula+" Fonte: "+(d.source||"não informada")+"."};
 }
+function computePlanQty(prodId){return computeQtyForProduct(prodId,lastMeas())}
 function qtyCell(q){if(q.kind==="ok")return '<b>'+esc(q.text)+'</b><br><small>'+esc(q.detail)+'</small>';if(q.kind==="blocked")return '<span class="pill r">Cadastrar regra do rótulo</span><br><small>'+esc(q.detail)+'</small>';if(q.kind==="nomeas")return '<span class="pill y">Medir antes de calcular</span><br><small>'+esc(q.detail)+'</small>';return '<span class="pill g">'+esc(q.text)+'</span><br><small>'+esc(q.detail||"")+'</small>'}
+/* ============ RECOMENDAÇÃO IMEDIATA (medição → o que jogar na piscina) ============
+   Uma única função de recomendação, usada pelo painel ao vivo de Medições
+   (enquanto digita), pelo cartão após salvar e pelo "O que aplicar agora" do
+   Dashboard. A quantidade vem sempre de computeQtyForProduct — mesma função
+   do Plano Semanal — e nunca é inventada. */
+function readMeasForm(){
+ const num=id=>{const v=parseFloat(document.getElementById(id).value);return isNaN(v)?null:v};
+ return{ph:num("mPh"),cloro:num("mCloro"),alc:num("mAlc"),aparencia:document.getElementById("mAparencia").value,algas:document.getElementById("mAlgas").value,turbidez:document.getElementById("mTurb").value,odor:document.getElementById("mOdor").value};
+}
+function computeRecommendations(m){
+ const rows=[];let evaluated=false;
+ const hasNum=v=>v!=null&&!isNaN(v);
+ if(hasNum(m.ph)){evaluated=true;
+  if(m.ph<7.2)rows.push({type:"apply",param:"ph",paramLabel:"pH",measured:fmtNum(m.ph),ideal:"7,2–7,6",productId:"elev-ph",title:"pH baixo — aplicar Elevador de pH",purpose:PROD_PURPOSES["elev-ph"],target:7.4});
+  else if(m.ph>7.6)rows.push({type:"warn",param:"ph",paramLabel:"pH",measured:fmtNum(m.ph),ideal:"7,2–7,6",title:"pH acima do ideal — nenhum dos 7 produtos cadastrados baixa o pH; consulte o rótulo / não aplique elevador de pH"});
+ }
+ if(hasNum(m.cloro)){evaluated=true;
+  if(m.cloro<1.0)rows.push({type:"apply",param:"cloro",paramLabel:"Cloro livre",measured:fmtNum(m.cloro)+" ppm",ideal:"1,0–3,0 ppm",productId:"cloro",title:"Cloro baixo — aplicar Cloro granulado HTH",purpose:PROD_PURPOSES["cloro"],target:2.0});
+  else if(m.cloro>3.0)rows.push({type:"warn",param:"cloro",paramLabel:"Cloro livre",measured:fmtNum(m.cloro)+" ppm",ideal:"1,0–3,0 ppm",title:"Cloro acima do ideal — não aplique cloro; aguarde a queda natural e meça novamente"});
+ }
+ if(hasNum(m.alc)){evaluated=true;
+  if(m.alc<80)rows.push({type:"apply",param:"alcalinidade",paramLabel:"Alcalinidade",measured:fmtNum(m.alc)+" ppm",ideal:"80–120 ppm",productId:"elev-alc",title:"Alcalinidade baixa — aplicar Elevador de Alcalinidade",purpose:PROD_PURPOSES["elev-alc"],target:100});
+  else if(m.alc>120)rows.push({type:"warn",param:"alcalinidade",paramLabel:"Alcalinidade",measured:fmtNum(m.alc)+" ppm",ideal:"80–120 ppm",title:"Alcalinidade acima do ideal — nenhum dos 7 produtos cadastrados baixa a alcalinidade; consulte o rótulo"});
+ }
+ const turva=m.turbidez==="sim"||m.aparencia==="Turva"||m.aparencia==="Leitosa";
+ const comAlgas=m.algas==="sim"||m.aparencia==="Verde"||m.aparencia==="Esverdeada";
+ if(turva)rows.push({type:"apply",param:"turbidez",paramLabel:"Turbidez",measured:m.aparencia,ideal:"Ausente",productId:"agua-turva",title:"Água turva — aplicar Solução Água Turva",purpose:PROD_PURPOSES["agua-turva"],target:null});
+ if(comAlgas)rows.push({type:"apply",param:"algas",paramLabel:"Algas",measured:m.aparencia,ideal:"Ausentes",productId:"alg-choque",title:"Algas presentes — aplicar Algicida Choque",purpose:PROD_PURPOSES["alg-choque"],target:null});
+ if(m.aparencia&&m.aparencia!=="Cristalina"&&!turva&&!comAlgas)rows.push({type:"apply",param:"geral",paramLabel:"Aspecto",measured:m.aparencia,ideal:"Cristalina",productId:"ultra",title:"Água sem transparência — aplicar Ultra Clear",purpose:PROD_PURPOSES["ultra"],target:null});
+ if(m.odor==="sim")rows.push({type:"info",param:"odor",paramLabel:"Odor",measured:"Odor forte",ideal:"Ausente",title:"Odor forte — verificar cloro/pH e filtração; não aplicar produto só pelo odor"});
+ const allIdeal=hasNum(m.ph)&&m.ph>=7.2&&m.ph<=7.6&&hasNum(m.cloro)&&m.cloro>=1.0&&m.cloro<=3.0&&hasNum(m.alc)&&m.alc>=80&&m.alc<=120&&m.aparencia==="Cristalina"&&m.algas==="nao"&&m.turbidez==="nao"&&m.odor==="nao";
+ return{rows,evaluated,allIdeal};
+}
+const __recs={};const __recMeas={};
+function recRowHTML(row,m,key,idx){
+ const p=row.productId?prodById(row.productId):null;
+ let qtyHtml="";
+ if(row.type==="apply"){const q=computeQtyForProduct(row.productId,m);row.qty=q;qtyHtml='<div style="margin-top:8px">'+qtyCell(q)+'</div>'}
+ const wait=p&&p.esperaHoras!=null?'<div style="font-size:13px;margin-top:6px">⏱️ Tempo de espera: '+fmtNum(p.esperaHoras)+' h após a aplicação.</div>':(p?'<div style="font-size:13px;margin-top:6px">⏱️ Tempo de espera: não informado no cadastro — piscina bloqueada até nova medição.</div>':"");
+ const instr=p&&p.instrucoes?'<div style="font-size:13px;margin-top:4px">Aplicação: '+esc(p.instrucoes)+'</div>':"";
+ const restr=p&&p.restricoes?'<div style="font-size:13px;margin-top:4px">Cuidados: '+esc(p.restricoes)+'</div>':"";
+ const btns=row.type==="apply"?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn g sm" onclick="recApply(\''+key+'\','+idx+')">Registrar aplicação</button><button class="btn dark sm" onclick="recCalc(\''+key+'\','+idx+')">Ver na calculadora</button></div>':"";
+ return '<div class="rec '+(row.type==="warn"?"warn":row.type==="info"?"info":"")+'"><b>'+esc(row.title)+'</b><div style="font-size:13px;color:var(--mut);margin-top:4px">'+esc(row.paramLabel)+': '+esc(row.measured)+' · ideal: '+esc(row.ideal)+'</div>'+(p?'<div style="font-size:14px;margin-top:6px">🧪 <b>'+esc(p.nome)+'</b></div><div style="font-size:13px;color:var(--mut)">'+esc(row.purpose||"")+'</div>':"")+qtyHtml+instr+wait+restr+btns+'</div>';
+}
+function recsHTML(m,key){
+ const r=computeRecommendations(m);
+ __recs[key]=r.rows;__recMeas[key]=m;
+ if(!r.evaluated)return '<p style="color:var(--mut)">Preencha pH, cloro livre e alcalinidade (e aparência, algas, turbidez e odor) para ver o que deve ser jogado na piscina.</p>';
+ if(r.allIdeal)return '<div class="alert g">✅ <b>Nada a aplicar agora</b> — todos os parâmetros dentro do ideal. Manter rotina.</div>';
+ let html=r.rows.map((row,i)=>recRowHTML(row,m,key,i)).join("");
+ if(m.ph==null||m.cloro==null||m.alc==null)html+='<p style="font-size:13px;color:var(--mut)">Preencha os demais campos para uma recomendação completa.</p>';
+ return html;
+}
+function updateLiveRec(){const el=document.getElementById("liveRec");if(!el)return;el.innerHTML=recsHTML(readMeasForm(),"live")}
+function showSavedRec(m){const el=document.getElementById("liveRec");if(!el)return;el.innerHTML='<div class="alert g">✅ Medição salva em '+fmtDateTime(m.data,m.hora)+' — recomendação abaixo.</div>'+recsHTML(m,"live")}
+function renderDashApply(){const el=document.getElementById("dashApply");if(!el)return;const m=lastMeas();if(!m){el.innerHTML='<p style="color:var(--mut)">Nenhuma medição ainda — registre uma medição para ver o que aplicar.</p>';return}el.innerHTML=recsHTML(m,"dash")}
+function recApply(key,idx){const row=(__recs[key]||[])[idx];if(!row)return;prefillApplication(row.productId,row.qty||{kind:"blocked"},row.title)}
+function recCalc(key,idx){
+ const row=(__recs[key]||[])[idx];const m=__recMeas[key];if(!row||!row.productId)return;
+ fillSelects();document.getElementById("cProd").value=row.productId;
+ document.getElementById("cParam").value=row.param||"geral";
+ const cur=row.param==="ph"?m.ph:row.param==="cloro"?m.cloro:row.param==="alcalinidade"?m.alc:null;
+ document.getElementById("cAtual").value=cur!=null?cur:"";
+ document.getElementById("cDesejado").value=row.target!=null?row.target:"";
+ go("calculadora");calcDose();
+}
 function todayIdx(){return (new Date().getDay()+6)%7}
 function planDoneKey(idx){return weekStart()+":"+idx}
 function renderPlano(){
@@ -541,7 +617,7 @@ document.getElementById("formMeas").addEventListener("submit",e=>{e.preventDefau
  const m={id:uid(),ts:Date.now(),data:document.getElementById("mData").value,hora:document.getElementById("mHora").value,ph:parseFloat(document.getElementById("mPh").value),cloro:parseFloat(document.getElementById("mCloro").value),alc:parseFloat(document.getElementById("mAlc").value),temp:document.getElementById("mTemp").value===""?null:parseFloat(document.getElementById("mTemp").value),aparencia:document.getElementById("mAparencia").value,algas:document.getElementById("mAlgas").value,turbidez:document.getElementById("mTurb").value,odor:document.getElementById("mOdor").value,obs:document.getElementById("mObs").value,resp:S.settings.responsavel||""};
  S.measurements.push(m);S.measurements.sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora));
  S.events.push({id:uid(),tipo:"medicao",data:m.data,hora:m.hora,texto:"Medição registrada: pH "+fmtNum(m.ph)+", cloro "+fmtNum(m.cloro)+" ppm, alcalinidade "+fmtNum(m.alc)+" ppm ("+m.aparencia+")."});
- save();e.target.reset();initMeasForm();renderMeasList();renderDashboard();toast("Medição salva. Status atualizado no dashboard.");
+ save();showSavedRec(m);e.target.reset();initMeasForm();renderMeasList();renderDashboard();toast("Medição salva. Veja o que aplicar logo abaixo.");
 });
 function renderMeasList(){const el=document.getElementById("measList");if(!S.measurements.length){el.innerHTML='<p style="color:var(--mut)">Nenhuma medição registrada.</p>';return}el.innerHTML=[...S.measurements].reverse().map(m=>'<div class="row"><span class="k">'+fmtDateTime(m.data,m.hora)+'<br><small>'+esc(m.aparencia)+' · '+(m.algas==="sim"?"com algas":"sem algas")+' · '+(m.turbidez==="sim"?"turva":"sem turbidez")+'</small></span><span class="v">pH '+fmtNum(m.ph)+'<br>Cl '+fmtNum(m.cloro)+' ppm<br>Alc '+fmtNum(m.alc)+' ppm</span></div>').join("")}
 function initMeasForm(){document.getElementById("mData").value=todayStr();document.getElementById("mHora").value=nowTime();document.getElementById("aData").value=todayStr();document.getElementById("aHora").value=nowTime();document.getElementById("aResp").value=S.settings.responsavel||"não configurado"}
@@ -572,7 +648,7 @@ function doApplication(pid,qtd){
  if(p.estoque!=null)p.estoque=Math.round((p.estoque-qtd)*100)/100;
  S.movements.push({id:uid(),produto:pid,tipo:"saida",qtd,data:a.data,hora:a.hora,motivo:"Aplicação — "+(a.finalidade||"tratamento")});
  S.events.push({id:uid(),tipo:"aplicacao",data:a.data,hora:a.hora,texto:"Aplicação: "+fmtNum(qtd,2)+" "+p.unidade+" de "+p.nome+(p.esperaHoras!=null?" — tempo de espera: "+fmtNum(p.esperaHoras)+" h.": " — tempo de espera não cadastrado; piscina bloqueada até nova medição.")});
- save();document.getElementById("formApp").reset();initMeasForm();renderAppList();renderStock();renderDashboard();toast("Aplicação registrada. Estoque atualizado e piscina bloqueada até nova medição.");
+ save();document.getElementById("formApp").reset();initMeasForm();renderAppList();renderStock();renderDashboard();if(lastMeas())showSavedRec(lastMeas());toast("Aplicação registrada. Estoque atualizado e piscina bloqueada até nova medição.");
 }
 function renderAppList(){const el=document.getElementById("appList");if(!S.applications.length){el.innerHTML='<p style="color:var(--mut)">Nenhuma aplicação registrada.</p>';return}el.innerHTML=[...S.applications].reverse().map(a=>{const p=prodById(a.produto);return '<div class="row"><span class="k">'+fmtDateTime(a.data,a.hora)+'<br><small>'+esc(a.finalidade||"")+'</small></span><span class="v">'+fmtNum(a.qtd,2)+" "+(p?p.unidade:"")+" — "+esc(p?p.nome:"")+'<br><button class="btn dark sm" onclick="delApp(\''+a.id+'\')">Excluir (estorna)</button></span></div>'}).join("")}
 function delApp(id){const a=S.applications.find(x=>x.id===id);if(!a)return;if(!confirm("Excluir esta aplicação? O estoque será estornado."))return;const p=prodById(a.produto);if(p&&p.estoque!=null)p.estoque=Math.round((p.estoque+a.qtd)*100)/100;S.applications=S.applications.filter(x=>x.id!==id);S.events.push({id:uid(),tipo:"aplicacao",data:todayStr(),hora:nowTime(),texto:"Aplicação excluída (estorno): "+fmtNum(a.qtd,2)+" "+(p?p.unidade:"")+" de "+(p?p.nome:"")+"."});save();renderAppList();renderStock();renderDashboard();toast("Aplicação excluída e estoque estornado.")}
@@ -689,6 +765,8 @@ function initAll(){
  document.getElementById("rDe").value=todayStr(weekAgo);document.getElementById("rAte").value=todayStr();
  document.getElementById("hDe").value=todayStr(weekAgo);document.getElementById("hAte").value=todayStr();
  initMeasForm();renderMeasList();renderAppList();renderStock();renderChecklist();renderProdConfig();renderPlano();renderDashboard();renderHistorico();
+ ["mPh","mCloro","mAlc","mAparencia","mAlgas","mTurb","mOdor"].forEach(id=>{const el=document.getElementById(id);if(el){el.addEventListener("input",updateLiveRec);el.addEventListener("change",updateLiveRec)}});
+ updateLiveRec();
 }
 initAll();
 </script>

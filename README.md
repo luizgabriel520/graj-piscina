@@ -13,13 +13,27 @@ Sistema estático (um único `index.html`, sem build, sem dependências externas
 1. Abra o site e vá em **Configurações**: preencha o nome do responsável.
 2. Em **Configurações → Produtos**, preencha para cada produto o estoque real, o estoque mínimo e os dados técnicos do rótulo — principalmente a **regra de dosagem** (modo, parâmetro, quantidade, unidade, volume de referência em litros, efeito e fonte) e o **tempo de espera**.
 3. Sem a regra de dosagem completa, a **Calculadora de Dosagem** bloqueia o cálculo exato e exibe a mensagem de segurança — por desenho, nunca inventa dosagem.
-4. Registre a medição em **Medições**, calcule, registre a **Aplicação** (dá baixa automática no estoque) e faça uma **nova medição** antes de liberar o banho. A liberação exige medição de hoje dentro de todas as faixas, água cristalina, sem turbidez/algas/odor forte, sem tempo de espera pendente e sem bloqueio manual.
+4. Registre a medição em **Medições** — assim que você digita os resultados, o painel **“Recomendação imediata”** já mostra o que jogar na piscina (produto, quantidade, finalidade e instruções). Registre a **Aplicação** (dá baixa automática no estoque) e faça uma **nova medição** antes de liberar o banho. A liberação exige medição de hoje dentro de todas as faixas, água cristalina, sem turbidez/algas/odor forte, sem tempo de espera pendente e sem bloqueio manual.
 
 ## Seções
 
 Dashboard · Medições · Calculadora de Dosagem · Plano Semanal · Aplicações · Estoque · Histórico · Checklist · Relatórios · Configurações.
 
 Relatórios exportam CSV e imprimem (PDF pela impressão). Backup exporta/restaura JSON em Relatórios ou Configurações — o plano semanal (edições e marcações de feito da semana) vai junto no backup.
+
+## Recomendação imediata (v1.3)
+
+- Ao digitar pH, cloro, alcalinidade, aparência, algas, turbidez e odor no formulário de **Medições**, o painel **“Recomendação imediata — o que jogar na piscina”** atualiza na hora, antes mesmo de salvar. Depois de salvar, o mesmo resultado aparece como cartão na tela de Medições e no Dashboard, em **“O que aplicar agora”** (com base na última medição).
+- Cada condição fora do ideal gera uma linha com: parâmetro + valor medido × ideal, produto, quantidade, finalidade/por quê e instruções/tempo de espera do rótulo.
+  - pH < 7,2 → Elevador de pH. pH > 7,6 → aviso: nenhum dos 7 produtos cadastrados baixa o pH — nunca se recomenda elevador de pH com pH alto, e nenhum redutor foi inventado.
+  - Cloro livre < 1,0 ppm → Cloro granulado HTH. Cloro > 3,0 ppm → aviso, sem aplicar cloro.
+  - Alcalinidade < 80 ppm → Elevador de Alcalinidade. Alcalinidade > 120 ppm → aviso, nenhum dos 7 produtos baixa a alcalinidade.
+  - Água turva → Solução Água Turva (preferida para turbidez; Ultra Clear só para água sem transparência, sem turbidez e sem algas — nunca os dois juntos sem base no rótulo).
+  - Algas / água verde → Algicida Choque.
+  - Odor forte → aviso para verificar cloro/pH e filtração; nenhum produto é prescrito só pelo odor.
+  - Tudo dentro do ideal → cartão verde “Nada a aplicar agora”.
+- **Quantidade — nunca inventada:** vem só da regra de dosagem do rótulo (Configurações) + valor medido + volume fixo de 430.000 L, pela mesma função usada pelo Plano Semanal e pela Calculadora. Sem a regra, a linha mostra “Cadastrar regra do rótulo” com a mensagem exata de bloqueio.
+- Cada linha tem **“Registrar aplicação”** (abre Aplicações com produto e quantidade calculada pré-preenchidos) e **“Ver na calculadora”** (abre a Calculadora com os mesmos valores). Após registrar a aplicação, a recomendação atualiza e a piscina fica bloqueada até nova medição, conforme as 10 regras de liberação.
 
 ## Plano Semanal (v1.2)
 
